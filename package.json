@@ -1,0 +1,20 @@
+{
+  "name": "sudu-production-order-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production Order Dashboard - SuDu AI full stack pre-task (Vue 3 + Pinia, Express, SQLite)",
+  "workspaces": ["backend", "frontend"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "seed": "npm run seed -w backend",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "test:backend": "npm run test -w backend",
+    "test:frontend": "npm run test -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

@@ -1,0 +1,104 @@
+<script setup>
+import { reactive, ref, computed } from 'vue';
+import { ApiError } from '../api/client';
+
+const emit = defineEmits(['submit']);
+
+const today = () => new Date().toISOString().slice(0, 10);
+const blank = () => ({ productName: '', quantity: '', dueDate: '' });
+
+const form = reactive(blank());
+const errors = reactive({});
+const submitting = ref(false);
+const formError = ref('');
+const minDate = computed(today);
+
+function validate() {
+  const found = {};
+  if (!form.productName.trim()) found.productName = 'Product name is required';
+  const qty = Number(form.quantity);
+  if (form.quantity === '' || !Number.isInteger(qty) || qty <= 0) found.quantity = 'Quantity must be a whole number greater than 0';
+  if (!form.dueDate) found.dueDate = 'Due date is required';
+  else if (form.dueDate < today()) found.dueDate = 'Due date cannot be in the past';
+  return found;
+}
+
+async function onSubmit() {
+  formError.value = '';
+  Object.keys(errors).forEach((k) => delete errors[k]);
+  Object.assign(errors, validate());
+  if (Object.keys(errors).length > 0) {
+    document.getElementById(`order-${Object.keys(errors)[0]}`)?.focus();
+    return;
+  }
+
+  submitting.value = true;
+  try {
+    await new Promise((resolve, reject) =>
+      emit('submit', { productName: form.productName.trim(), quantity: Number(form.quantity), dueDate: form.dueDate }, { resolve, reject }),
+    );
+    Object.assign(form, blank());
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 400) Object.assign(errors, err.fieldErrors);
+    else formError.value = err.message;
+  } finally {
+    submitting.value = false;
+  }
+}
+</script>
+
+<template>
+  <form class="card form" novalidate aria-labelledby="create-heading" @submit.prevent="onSubmit">
+    <h2 id="create-heading">New production order</h2>
+
+    <div class="field">
+      <label for="order-productName">Product name</label>
+      <input
+        id="order-productName"
+        v-model="form.productName"
+        type="text"
+        maxlength="120"
+        autocomplete="off"
+        required
+        :aria-invalid="Boolean(errors.productName)"
+        :aria-describedby="errors.productName ? 'err-productName' : undefined"
+      />
+      <p v-if="errors.productName" id="err-productName" class="field__error" role="alert">{{ errors.productName }}</p>
+    </div>
+
+    <div class="field">
+      <label for="order-quantity">Quantity</label>
+      <input
+        id="order-quantity"
+        v-model="form.quantity"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        step="1"
+        required
+        :aria-invalid="Boolean(errors.quantity)"
+        :aria-describedby="errors.quantity ? 'err-quantity' : undefined"
+      />
+      <p v-if="errors.quantity" id="err-quantity" class="field__error" role="alert">{{ errors.quantity }}</p>
+    </div>
+
+    <div class="field">
+      <label for="order-dueDate">Due date</label>
+      <input
+        id="order-dueDate"
+        v-model="form.dueDate"
+        type="date"
+        :min="minDate"
+        required
+        :aria-invalid="Boolean(errors.dueDate)"
+        :aria-describedby="errors.dueDate ? 'err-dueDate' : undefined"
+      />
+      <p v-if="errors.dueDate" id="err-dueDate" class="field__error" role="alert">{{ errors.dueDate }}</p>
+    </div>
+
+    <p v-if="formError" class="field__error" role="alert">{{ formError }}</p>
+    <button type="submit" class="btn btn--primary" :disabled="submitting">
+      {{ submitting ? 'Creating...' : 'Create order' }}
+    </button>
+  </form>
+</template>

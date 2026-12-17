@@ -1,0 +1,126 @@
+const request = require('supertest');
+const { buildTestApp } = require('./helpers');
+
+const payload = { productName: 'Hydraulic Pump HP-1', quantity: 25, dueDate: '2026-12-30' };
+
+describe('Orders API', () => {
+  let app;
+  let db;
+
+  beforeEach(() => {
+    ({ app, db } = buildTestApp());
+  });
+  afterEach(() => db.close());
+
+  describe('POST /api/orders', () => {
+    it('creates an order with Pending status and a priority score', async () => {
+      const res = await request(app).post('/api/orders').send(payload).expect(201);
+
+      expect(res.body).toMatchObject({
+        id: 1,
+        orderId: 'PO-0001',
+        productName: 'Hydraulic Pump HP-1',
+        quantity: 25,
+        status: 'Pending',
+        dueDate: '2026-12-30',
+      });
+      expect(res.body.priorityScore).toBeGreaterThan(0);
+      expect(res.headers.location).toBe('/api/orders/1');
+    });
+
+    it('returns 400 with field details for invalid input', async () => {
+      const res = await request(app)
+        .post('/api/orders')
+        .send({ productName: '', quantity: -3, dueDate: 'tomorrow' })
+        .expect(400);
+
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(res.body.error.details.map((d) => d.field).sort()).toEqual(['dueDate', 'productName', 'quantity']);
+    });
+
+    it('returns 400 for malformed JSON', async () => {
+      const res = await request(app)
+        .post('/api/orders')
+        .set('Content-Type', 'application/json')
+        .send('{"productName": ')
+        .expect(400);
+      expect(res.body.error.code).toBe('INVALID_JSON');
+    });
+
+    it('is not vulnerable to SQL injection through text fields', async () => {
+      await request(app).post('/api/orders').send({ ...payload, productName: "x'); DROP TABLE production_orders;--" }).expect(201);
+      const res = await request(app).get('/api/orders').expect(200);
+      expect(res.body.meta.total).toBe(1);
+    });
+  });
+
+  describe('GET /api/orders', () => {
+    it('lists orders with pagination meta and status summary', async () => {
+      for (let i = 0; i < 3; i += 1) {
+        await request(app).post('/api/orders').send({ ...payload, productName: `Item ${i}` }).expect(201);
+      }
+      await request(app).patch('/api/orders/1').send({ status: 'In Progress' }).expect(200);
+
+      const res = await request(app).get('/api/orders?pageSize=2&page=2').expect(200);
+      expect(res.body.data).toHaveLength(1);
+      expect(res.body.meta).toMatchObject({
+        total: 3,
+        page: 2,
+        pageSize: 2,
+        totalPages: 2,
+        summary: { Pending: 2, 'In Progress': 1, Completed: 0 },
+      });
+    });
+
+    it('filters by status', async () => {
+      await request(app).post('/api/orders').send(payload);
+      await request(app).post('/api/orders').send(payload);
+      await request(app).patch('/api/orders/2').send({ status: 'In Progress' });
+
+      const res = await request(app).get('/api/orders?status=In%20Progress').expect(200);
+      expect(res.body.data.map((o) => o.id)).toEqual([2]);
+    });
+
+    it('rejects invalid query parameters', async () => {
+      await request(app).get('/api/orders?status=Shipped').expect(400);
+      await request(app).get('/api/orders?page=0').expect(400);
+    });
+  });
+
+  describe('PATCH /api/orders/:id', () => {
+    it('toggles Pending -> In Progress -> Pending', async () => {
+      await request(app).post('/api/orders').send(payload);
+
+      const forward = await request(app).patch('/api/orders/1').send({ status: 'In Progress' }).expect(200);
+      expect(forward.body.status).toBe('In Progress');
+
+      const back = await request(app).patch('/api/orders/1').send({ status: 'Pending' }).expect(200);
+      expect(back.body.status).toBe('Pending');
+    });
+
+    it('returns 404 for unknown orders', async () => {
+      const res = await request(app).patch('/api/orders/999').send({ status: 'In Progress' }).expect(404);
+      expect(res.body.error.code).toBe('NOT_FOUND');
+    });
+
+    it('returns 400 for invalid status or id', async () => {
+      await request(app).post('/api/orders').send(payload);
+      await request(app).patch('/api/orders/1').send({ status: 'Shipped' }).expect(400);
+      await request(app).patch('/api/orders/abc').send({ status: 'Pending' }).expect(400);
+    });
+
+    it('returns 409 for forbidden transitions and keeps Completed terminal', async () => {
+      await request(app).post('/api/orders').send(payload);
+      await request(app).patch('/api/orders/1').send({ status: 'Completed' }).expect(409);
+
+      await request(app).patch('/api/orders/1').send({ status: 'In Progress' });
+      await request(app).patch('/api/orders/1').send({ status: 'Completed' }).expect(200);
+      await request(app).patch('/api/orders/1').send({ status: 'Pending' }).expect(409);
+    });
+  });
+
+  it('returns a JSON 404 for unknown API routes', async () => {
+    const res = await request(app).get('/api/nope').expect(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+});
