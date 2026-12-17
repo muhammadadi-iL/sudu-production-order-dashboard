@@ -16,7 +16,7 @@ A small but production-minded module for an AI-driven ERP/MES platform: manufact
 | --- | --- |
 | <img src="docs/login.png" alt="Sign in" width="420" /> | <img src="docs/login-mobile.png" alt="Sign in on mobile" width="200" /> |
 
-**Responsive.** Verified at 390, 768, 1024, 1440 and 1920 px with no horizontal page scroll: the orders table becomes two-column cards on tablets and single cards on phones, the date picker becomes a bottom/centred sheet below 1100 px, and controls are at least 44 px tall on touch layouts. The header uses the official SuDu logo (`frontend/public/sudu-logo.png`, committed locally). Theme toggle (sun/moon) lives in the header and on the sign-in screen; light-theme screenshots are in `docs/dashboard-desktop-light.png` and `docs/login-light.png`.
+**Responsive.** Verified at 390, 768, 1024, 1440 and 1920 px with no horizontal page scroll: the orders table becomes two-column cards on tablets and single cards on phones, the date picker becomes a bottom/centred sheet below 1100 px, and controls are at least 44 px tall on touch layouts. The header uses the official SuDu logo (`frontend/public/sudu-logo.png`, committed locally). Theme toggle (sun/moon) lives in the header and on the sign-in screen.
 
 | Layer | Stack |
 | --- | --- |
@@ -24,9 +24,18 @@ A small but production-minded module for an AI-driven ERP/MES platform: manufact
 | Backend | Node.js, **Express 4**, better-sqlite3 (SQLite), JWT (`jsonwebtoken`), helmet, cors, express-rate-limit |
 | Tests | Jest + Supertest (backend, 43 tests), Vitest + Vue Test Utils (frontend, 44 tests) |
 
-**Everything in the brief is implemented**, including all three optional extras except hosted deployment: JWT authentication, a mock AI priority score, and pagination/filtering for scale. Deployment is documented (single Node process serves API + built SPA) but no live URL is provided.
+**Everything in the brief is implemented**, including the optional extras: JWT authentication, a mock AI priority score, and pagination/filtering for scale. Live demo (SPA + API on Vercel): https://sudu-production-order-dashboard.vercel.app — demo login **`manager` / `manager123`**.
 
 ---
+
+## Branches
+
+| Branch | Role |
+| --- | --- |
+| **`main`** | Default / stable branch for the assessment submission. README screenshots use the **dark** control-room theme. |
+| **`develop`** | Deployment and iteration branch (Vercel). Same README text as `main`; README screenshots use the **light** theme. Feature work for hosting landed here first. |
+
+Clone either branch the same way (`git checkout main` or `git checkout develop`). App behaviour is the same; only the documented screenshot theme differs.
 
 ## Quick start
 
