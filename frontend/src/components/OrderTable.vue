@@ -1,6 +1,7 @@
 <script setup>
 import StatusBadge from './StatusBadge.vue';
 import PriorityBadge from './PriorityBadge.vue';
+import LoadingIndicator from './LoadingIndicator.vue';
 import { actionsForStatus } from '../stores/orders';
 import { dueHint } from '../utils/dueDate';
 
@@ -22,7 +23,7 @@ const actionClass = (status) => ({
 </script>
 
 <template>
-  <div class="table-wrap" role="region" aria-labelledby="orders-heading" tabindex="0">
+  <div class="table-wrap" role="region" aria-label="Production orders table" tabindex="0">
     <table class="orders" :aria-busy="loading">
       <caption class="visually-hidden">
         Production orders with status, due date and AI priority score
@@ -68,12 +69,14 @@ const actionClass = (status) => ({
                 :key="action.status"
                 type="button"
                 class="btn btn--small"
-                :class="actionClass(action.status)"
+                :class="[actionClass(action.status), { 'is-busy': isUpdating(order.id) }]"
                 :disabled="isUpdating(order.id)"
+                :aria-busy="isUpdating(order.id)"
                 :aria-label="`${action.label}: ${order.orderId} ${order.productName}`"
                 @click="$emit('change-status', order, action.status)"
               >
-                {{ action.label }}
+                <span class="btn__label">{{ action.label }}</span>
+                <LoadingIndicator v-if="isUpdating(order.id)" class="btn__spinner" size="xs" />
               </button>
               <span v-if="order.status === 'Completed'" class="done-mark">Done</span>
             </div>

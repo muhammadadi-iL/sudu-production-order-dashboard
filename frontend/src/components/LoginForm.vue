@@ -1,6 +1,8 @@
 <script setup>
 import { reactive, ref } from 'vue';
 import { useAuthStore } from '../stores/auth';
+import ThemeToggle from './ThemeToggle.vue';
+import LoadingIndicator from './LoadingIndicator.vue';
 
 const auth = useAuthStore();
 const form = reactive({ username: 'manager', password: '' });
@@ -22,7 +24,8 @@ async function onSubmit() {
 </script>
 
 <template>
-  <main class="login">
+  <main id="main" class="login">
+    <div class="login__theme"><ThemeToggle /></div>
     <form class="login__panel" aria-labelledby="login-heading" @submit.prevent="onSubmit">
       <header class="login__head">
         <img class="brand__logo login__logo" src="/sudu-logo.png" alt="SuDu AI" width="1024" height="244" />
@@ -48,8 +51,9 @@ async function onSubmit() {
         <input id="password" v-model="form.password" type="password" autocomplete="current-password" required />
       </div>
       <p v-if="error" class="field__error" role="alert">{{ error }}</p>
-      <button type="submit" class="btn btn--primary btn--lg login__submit" :disabled="submitting">
-        {{ submitting ? 'Signing in...' : 'Sign in' }}
+      <button type="submit" class="btn btn--primary btn--lg login__submit" :class="{ 'is-busy': submitting }" :disabled="submitting" :aria-busy="submitting">
+        <span class="btn__label">Sign in</span>
+        <LoadingIndicator v-if="submitting" class="btn__spinner" size="xs" label="Signing in" />
       </button>
     </form>
   </main>

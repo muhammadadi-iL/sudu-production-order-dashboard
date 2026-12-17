@@ -2,6 +2,7 @@
 import { reactive, ref, computed } from 'vue';
 import { ApiError } from '../api/client';
 import DateRangePicker from './DateRangePicker.vue';
+import LoadingIndicator from './LoadingIndicator.vue';
 
 const emit = defineEmits(['submit', 'cancel']);
 
@@ -56,11 +57,11 @@ async function onSubmit() {
 
 <template>
   <form class="order-form" novalidate aria-labelledby="create-heading" @submit.prevent="onSubmit">
-    <header class="order-form__head">
+    <div class="order-form__head">
       <p class="eyebrow">Production &middot; New</p>
       <h2 id="create-heading">New production order</h2>
       <p class="muted">Add an order to the queue. It starts as Pending and gets a priority score automatically.</p>
-    </header>
+    </div>
 
     <div class="field">
       <label for="order-productName">Product name</label>
@@ -116,11 +117,12 @@ async function onSubmit() {
 
     <p v-if="formError" class="field__error" role="alert">{{ formError }}</p>
 
-    <footer class="order-form__actions">
+    <div class="order-form__actions">
       <button type="button" class="btn btn--ghost" @click="emit('cancel')">Cancel</button>
-      <button type="submit" class="btn btn--primary" :disabled="submitting">
-        {{ submitting ? 'Creating...' : 'Create order' }}
+      <button type="submit" class="btn btn--primary" :class="{ 'is-busy': submitting }" :disabled="submitting" :aria-busy="submitting">
+        <span class="btn__label">Create order</span>
+        <LoadingIndicator v-if="submitting" class="btn__spinner" size="xs" label="Creating order" />
       </button>
-    </footer>
+    </div>
   </form>
 </template>

@@ -4,6 +4,7 @@ import { computed } from 'vue';
 const props = defineProps({
   summary: { type: Object, required: true },
   activeStatus: { type: String, default: '' },
+  loading: { type: Boolean, default: false },
 });
 defineEmits(['select']);
 
@@ -25,7 +26,8 @@ const slug = (s) => (s ? s.toLowerCase().replace(/\s+/g, '-') : 'all');
         :aria-pressed="activeStatus === tab.status"
         @click="$emit('select', tab.status)"
       >
-        <span class="stat__count">{{ tab.count }}</span>
+        <span v-if="loading" class="skeleton skeleton--count" aria-hidden="true" />
+        <span v-else class="stat__count">{{ tab.count }}</span>
         <span class="stat__label">{{ tab.label }}</span>
       </button>
     </li>

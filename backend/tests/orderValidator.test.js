@@ -67,6 +67,7 @@ describe('validateStatusUpdate / validateOrderId / validateListQuery', () => {
   it('rejects non-numeric ids', () => {
     expect(() => validateOrderId('abc')).toThrow(ValidationError);
     expect(() => validateOrderId('0')).toThrow(ValidationError);
+    expect(() => validateOrderId('999999999999999999999')).toThrow(ValidationError);
     expect(validateOrderId('42')).toBe(42);
   });
 

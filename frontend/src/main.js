@@ -5,6 +5,9 @@ import '@fontsource-variable/instrument-sans';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import App from './App.vue';
+import { useThemeStore } from './stores/theme';
 import './assets/styles.css';
 
-createApp(App).use(createPinia()).mount('#app');
+const app = createApp(App).use(createPinia());
+useThemeStore().init();
+app.mount('#app');

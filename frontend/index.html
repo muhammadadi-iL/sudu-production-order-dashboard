@@ -3,12 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#060c13" />
     <meta name="description" content="Production Order Dashboard for the SuDu AI ERP platform" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <script src="/theme-init.js"></script>
     <title>Production Order Dashboard | SuDu AI</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="boot" role="status" aria-live="polite">
+        <div class="boot__inner">
+          <img class="boot__logo brand__logo" src="/sudu-logo.png" alt="SuDu AI" width="1024" height="244" style="height: 34px; width: auto" />
+          <span class="spinner spinner--lg" aria-hidden="true">
+            <svg class="spinner__svg" viewBox="0 0 50 50" focusable="false">
+              <circle class="spinner__track" cx="25" cy="25" r="20" fill="none" stroke-width="4" />
+              <circle class="spinner__arc" cx="25" cy="25" r="20" fill="none" stroke-width="4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <p class="boot__label">Loading dashboard&hellip;</p>
+          <span class="boot__bar" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

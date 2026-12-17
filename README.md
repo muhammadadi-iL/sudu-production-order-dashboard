@@ -16,13 +16,13 @@ A small but production-minded module for an AI-driven ERP/MES platform: manufact
 | --- | --- |
 | <img src="docs/login.png" alt="Sign in" width="420" /> | <img src="docs/login-mobile.png" alt="Sign in on mobile" width="200" /> |
 
-**Responsive.** Verified at 390, 768, 1024, 1440 and 1920 px with no horizontal page scroll: the orders table becomes two-column cards on tablets and single cards on phones, the date picker becomes a bottom/centred sheet below 1100 px, and controls are at least 44 px tall on touch layouts. The header uses the official SuDu logo (`frontend/public/sudu-logo.png`, committed locally).
+**Responsive.** Verified at 390, 768, 1024, 1440 and 1920 px with no horizontal page scroll: the orders table becomes two-column cards on tablets and single cards on phones, the date picker becomes a bottom/centred sheet below 1100 px, and controls are at least 44 px tall on touch layouts. The header uses the official SuDu logo (`frontend/public/sudu-logo.png`, committed locally). Theme toggle (sun/moon) lives in the header and on the sign-in screen; light-theme screenshots are in `docs/dashboard-desktop-light.png` and `docs/login-light.png`.
 
 | Layer | Stack |
 | --- | --- |
 | Frontend | Vue 3 (`<script setup>`), **Pinia**, Vite, hand-written CSS, self-hosted fonts (Bricolage Grotesque, Instrument Sans, JetBrains Mono via `@fontsource`) |
 | Backend | Node.js, **Express 4**, better-sqlite3 (SQLite), JWT (`jsonwebtoken`), helmet, cors, express-rate-limit |
-| Tests | Jest + Supertest (backend, 38 tests), Vitest + Vue Test Utils (frontend, 7 tests) |
+| Tests | Jest + Supertest (backend, 43 tests), Vitest + Vue Test Utils (frontend, 44 tests) |
 
 **Everything in the brief is implemented**, including all three optional extras except hosted deployment: JWT authentication, a mock AI priority score, and pagination/filtering for scale. Deployment is documented (single Node process serves API + built SPA) but no live URL is provided.
 
@@ -122,7 +122,7 @@ The orders toolbar has a custom Vue 3 **date range picker** (presets: Today, Yes
 | **jsonwebtoken** | Stateless auth that scales horizontally. Demo uses a single configured user; real deployments would use the platform's identity provider. |
 | **helmet / cors / express-rate-limit** | Cheap, standard hardening (security headers, locked-down CORS origin, brute-force throttle on login). |
 | **Jest + Supertest / Vitest + Vue Test Utils** | Supertest exercises the real Express stack in-process; Vitest shares Vite's config so frontend tests need no extra build setup. |
-| **Plain CSS + @fontsource** | One stylesheet driven by CSS variables (dark "control room" theme, amber/teal accents, grid backdrop, three subtle motions: staggered row entrance, live pulse on In Progress, animated priority meters; all disabled under `prefers-reduced-motion`). Fonts are self-hosted so the app works offline and under a strict CSP. |
+| **Plain CSS + @fontsource** | One stylesheet driven by CSS variables. Dark is the "control room" look; light is a cool steel-white blueprint (same amber/teal accents, no purple/cream clichés). A sun/moon toggle persists in `localStorage` (`sudu.theme`), respects `prefers-color-scheme` on first visit, and cross-fades with View Transitions (or colour transitions). Fonts are self-hosted so the app works offline and under a strict CSP. |
 
 ## Testing strategy
 
@@ -179,7 +179,9 @@ The module boundaries are already the seams of a service split:
 
 ## Accessibility & responsiveness
 
-Skip link; semantic landmarks (`header`, `main`, `aside`, `section`, `nav`); real `<table>` with caption and `scope` attributes; visible focus rings; every input has a `<label>`, errors are tied via `aria-describedby`/`aria-invalid` and announced with `role="alert"`; status changes are announced through an `aria-live` region; action buttons carry descriptive `aria-label`s; filter cards use `aria-pressed`; everything works with the keyboard alone. Layout stays single-column and the table becomes labelled stacked rows under 720 px.
+Skip link; semantic landmarks (`header`, `main`, `section`, `nav`); real `<table>` with caption and `scope` attributes; visible focus rings; every input has a `<label>`, errors are tied via `aria-describedby`/`aria-invalid` and announced with `role="alert"`; status changes are announced through an `aria-live` region; action buttons carry descriptive `aria-label`s; filter tabs use `aria-pressed`; the New order dialog traps focus and closes on Escape/backdrop; everything works with the keyboard alone. Layout is verified at 390 / 768 / 1024 / 1440 / 1920 px with no horizontal page scroll: the table becomes labelled cards under 900 px (two columns on tablet, one on phone), the date picker becomes a sheet under 1100 px, and touch controls are at least 44 px tall.
+
+Boot, first list fetch, Sign in, Create order and status updates use a branded spinner / skeleton / in-button spinner instead of bare "Loading..." text, so the layout does not jump.
 
 ## For non-technical stakeholders: how this supports automating 80 % of routine operations
 
@@ -241,6 +243,12 @@ A follow-up message supplied the full text of the pre-task document (the same re
 **Output:** the full requirement text (frontend, backend, testing, scalability, documentation, optional items, deliverables incl. this "AI Usage Log" section, evaluation criteria).
 
 **How it was used:** summarised into a checklist that this README and the test plan map to one-to-one.
+
+### 3. Theme toggle, branded loading states and a full requirements recheck
+
+**Prompt (condensed):** add a smooth light/dark theme toggle (sun/moon icons, persist preference, respect `prefers-color-scheme`, no flash); replace bare "Loading..." with themed indicators; recheck every pre-task requirement and fix gaps.
+
+**Output / how incorporated:** CSS variables for a light "daylight blueprint" theme alongside the existing dark control-room look; `theme-init.js` paints `data-theme` before paint; Pinia `theme` store + `ThemeToggle`; `LoadingScreen` / spinner / order skeleton / busy buttons; unsafe order-id routes now return 400; README and screenshots updated. All automated tests still pass.
 
 ### Honest limits
 

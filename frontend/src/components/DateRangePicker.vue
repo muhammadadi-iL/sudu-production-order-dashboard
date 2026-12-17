@@ -286,7 +286,7 @@ const dayNumber = (iso) => Number(iso.slice(8));
             :class="{ 'drp__cal--second': cal.offset === 1 }"
             :aria-label="`${MONTH_NAMES[cal.month]} ${cal.year}`"
           >
-            <header class="drp__cal-head">
+            <div class="drp__cal-head">
               <button
                 v-if="cal.offset === 0"
                 type="button"
@@ -329,7 +329,7 @@ const dayNumber = (iso) => Number(iso.slice(8));
                   @click="Object.assign(view, shiftMonth(view, 1))"
                 >&rsaquo;</button>
               </template>
-            </header>
+            </div>
 
             <div class="drp__weekdays" aria-hidden="true">
               <span v-for="d in WEEKDAYS" :key="d">{{ d }}</span>
@@ -358,13 +358,13 @@ const dayNumber = (iso) => Number(iso.slice(8));
           </section>
         </div>
 
-        <footer class="drp__footer">
+        <div class="drp__footer">
           <p class="drp__summary" aria-live="polite">{{ draftLabel }}</p>
           <div class="drp__buttons">
             <button type="button" class="btn btn--ghost btn--small" @click="clear">Clear</button>
             <button type="button" class="btn btn--primary btn--small" :disabled="!draft.from" @click="apply">Apply</button>
           </div>
-        </footer>
+        </div>
       </div>
     </div>
   </div>

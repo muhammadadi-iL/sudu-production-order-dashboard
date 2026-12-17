@@ -8,11 +8,15 @@ import OrderDialog from './components/OrderDialog.vue';
 import OrderTable from './components/OrderTable.vue';
 import SummaryCards from './components/SummaryCards.vue';
 import DateRangePicker from './components/DateRangePicker.vue';
+import ThemeToggle from './components/ThemeToggle.vue';
+import LoadingScreen from './components/LoadingScreen.vue';
+import OrderSkeleton from './components/OrderSkeleton.vue';
 
 const auth = useAuthStore();
 const orders = useOrdersStore();
 const notice = ref('');
 const showCreate = ref(false);
+const initialLoading = computed(() => orders.loading && !orders.orders.length);
 
 onMounted(async () => {
   await auth.init().catch(() => {});
@@ -62,9 +66,7 @@ async function changeStatus(order, status) {
 <template>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <template v-if="!auth.ready">
-    <p class="center muted" role="status">Loading...</p>
-  </template>
+  <LoadingScreen v-if="!auth.ready" />
 
   <LoginForm v-else-if="!auth.isAuthenticated" />
 
@@ -74,7 +76,10 @@ async function changeStatus(order, status) {
         <img class="brand__logo" src="/sudu-logo.png" alt="SuDu AI" width="1024" height="244" />
         <span class="brand__name">ERP</span>
       </div>
-      <button v-if="auth.authEnabled" type="button" class="btn btn--ghost btn--small" @click="auth.logout()">Sign out</button>
+      <div class="topbar__actions">
+        <ThemeToggle />
+        <button v-if="auth.authEnabled" type="button" class="btn btn--ghost btn--small" @click="auth.logout()">Sign out</button>
+      </div>
     </header>
 
     <main id="main" class="shell">
@@ -94,6 +99,7 @@ async function changeStatus(order, status) {
         <SummaryCards
           :summary="orders.meta.summary"
           :active-status="orders.filters.status"
+          :loading="initialLoading"
           @select="(status) => orders.setFilter({ status })"
         />
       </section>
@@ -102,9 +108,14 @@ async function changeStatus(order, status) {
         <OrderForm @submit="createOrder" @cancel="showCreate = false" />
       </OrderDialog>
 
-      <section aria-labelledby="orders-heading" class="board">
+      <section aria-labelledby="orders-heading" class="board" :aria-busy="orders.loading">
+        <span v-if="orders.loading && orders.orders.length" class="board__progress" aria-hidden="true" />
         <div class="toolbar">
-          <h2 id="orders-heading">Orders <span class="count">{{ orders.meta.total }}</span></h2>
+          <h2 id="orders-heading">
+            Orders
+            <span v-if="initialLoading" class="skeleton skeleton--pill" aria-hidden="true" />
+            <span v-else class="count">{{ orders.meta.total }}</span>
+          </h2>
           <div class="toolbar__controls">
             <DateRangePicker v-model="dueRange" label="Due date" />
             <div class="sort-field">
@@ -123,7 +134,7 @@ async function changeStatus(order, status) {
           {{ orders.error }}
           <button type="button" class="btn btn--small" @click="orders.fetchOrders()">Retry</button>
         </p>
-        <p v-else-if="orders.loading && !orders.orders.length" class="muted pad" role="status">Loading orders...</p>
+        <OrderSkeleton v-else-if="initialLoading" />
         <p v-else-if="orders.isEmpty" class="muted pad" role="status">No production orders found.</p>
 
         <OrderTable

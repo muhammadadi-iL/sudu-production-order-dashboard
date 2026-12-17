@@ -56,7 +56,7 @@ function validateStatusUpdate(body) {
 }
 
 function validateOrderId(raw) {
-  if (!/^\d+$/.test(String(raw)) || Number(raw) < 1) {
+  if (!/^\d+$/.test(String(raw)) || !Number.isSafeInteger(Number(raw)) || Number(raw) < 1) {
     throw new ValidationError([{ field: 'id', message: 'id must be a positive integer' }]);
   }
   return Number(raw);
