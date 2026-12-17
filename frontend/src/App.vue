@@ -4,6 +4,7 @@ import { useAuthStore } from './stores/auth';
 import { useOrdersStore } from './stores/orders';
 import LoginForm from './components/LoginForm.vue';
 import OrderForm from './components/OrderForm.vue';
+import OrderDialog from './components/OrderDialog.vue';
 import OrderTable from './components/OrderTable.vue';
 import SummaryCards from './components/SummaryCards.vue';
 import DateRangePicker from './components/DateRangePicker.vue';
@@ -11,6 +12,7 @@ import DateRangePicker from './components/DateRangePicker.vue';
 const auth = useAuthStore();
 const orders = useOrdersStore();
 const notice = ref('');
+const showCreate = ref(false);
 
 onMounted(async () => {
   await auth.init().catch(() => {});
@@ -40,6 +42,7 @@ async function createOrder(payload, { resolve, reject }) {
     await orders.createOrder(payload);
     notice.value = `Order for "${payload.productName}" created.`;
     resolve();
+    showCreate.value = false;
   } catch (err) {
     reject(err);
   }
@@ -78,10 +81,15 @@ async function changeStatus(order, status) {
       <div class="sr-live visually-hidden" role="status" aria-live="polite">{{ notice }}</div>
 
       <section class="hero" aria-labelledby="page-title">
-        <div class="hero__copy">
-          <p class="eyebrow">Manufacturing &middot; Live orders</p>
-          <h1 id="page-title">Production Order Dashboard</h1>
-          <p class="lede">Create orders, move them through the workflow and let the priority score tell you what to build first.</p>
+        <div class="hero__top">
+          <div class="hero__copy">
+            <p class="eyebrow">Manufacturing &middot; Live orders</p>
+            <h1 id="page-title">Production Order Dashboard</h1>
+            <p class="lede">Create orders, move them through the workflow and let the priority score tell you what to build first.</p>
+          </div>
+          <button type="button" class="btn btn--primary btn--lg hero__cta" aria-haspopup="dialog" @click="showCreate = true">
+            <span aria-hidden="true" class="hero__plus">+</span> New order
+          </button>
         </div>
         <SummaryCards
           :summary="orders.meta.summary"
@@ -90,7 +98,9 @@ async function changeStatus(order, status) {
         />
       </section>
 
-      <OrderForm @submit="createOrder" />
+      <OrderDialog v-if="showCreate" labelledby="create-heading" @close="showCreate = false">
+        <OrderForm @submit="createOrder" @cancel="showCreate = false" />
+      </OrderDialog>
 
       <section aria-labelledby="orders-heading" class="board">
         <div class="toolbar">

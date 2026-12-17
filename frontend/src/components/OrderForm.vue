@@ -2,7 +2,7 @@
 import { reactive, ref, computed } from 'vue';
 import { ApiError } from '../api/client';
 
-const emit = defineEmits(['submit']);
+const emit = defineEmits(['submit', 'cancel']);
 
 /** Local calendar YYYY-MM-DD (not UTC) so the date picker matches the manager's timezone. */
 const todayLocal = (d = new Date()) => {
@@ -54,8 +54,12 @@ async function onSubmit() {
 </script>
 
 <template>
-  <form class="composer" novalidate aria-labelledby="create-heading" @submit.prevent="onSubmit">
-    <h2 id="create-heading" class="composer__title">New production order</h2>
+  <form class="order-form" novalidate aria-labelledby="create-heading" @submit.prevent="onSubmit">
+    <header class="order-form__head">
+      <p class="eyebrow">Production &middot; New</p>
+      <h2 id="create-heading">New production order</h2>
+      <p class="muted">Add an order to the queue. It starts as Pending and gets a priority score automatically.</p>
+    </header>
 
     <div class="field">
       <label for="order-productName">Product name</label>
@@ -65,46 +69,55 @@ async function onSubmit() {
         type="text"
         maxlength="120"
         autocomplete="off"
+        placeholder="e.g. Hydraulic Pump HP-200"
         required
+        data-autofocus
         :aria-invalid="Boolean(errors.productName)"
         :aria-describedby="errors.productName ? 'err-productName' : undefined"
       />
       <p v-if="errors.productName" id="err-productName" class="field__error" role="alert">{{ errors.productName }}</p>
     </div>
 
-    <div class="field">
-      <label for="order-quantity">Quantity</label>
-      <input
-        id="order-quantity"
-        v-model="form.quantity"
-        type="number"
-        inputmode="numeric"
-        min="1"
-        step="1"
-        required
-        :aria-invalid="Boolean(errors.quantity)"
-        :aria-describedby="errors.quantity ? 'err-quantity' : undefined"
-      />
-      <p v-if="errors.quantity" id="err-quantity" class="field__error" role="alert">{{ errors.quantity }}</p>
+    <div class="order-form__row">
+      <div class="field">
+        <label for="order-quantity">Quantity</label>
+        <input
+          id="order-quantity"
+          v-model="form.quantity"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          step="1"
+          placeholder="0"
+          required
+          :aria-invalid="Boolean(errors.quantity)"
+          :aria-describedby="errors.quantity ? 'err-quantity' : undefined"
+        />
+        <p v-if="errors.quantity" id="err-quantity" class="field__error" role="alert">{{ errors.quantity }}</p>
+      </div>
+
+      <div class="field">
+        <label for="order-dueDate">Due date</label>
+        <input
+          id="order-dueDate"
+          v-model="form.dueDate"
+          type="date"
+          :min="minDate"
+          required
+          :aria-invalid="Boolean(errors.dueDate)"
+          :aria-describedby="errors.dueDate ? 'err-dueDate' : undefined"
+        />
+        <p v-if="errors.dueDate" id="err-dueDate" class="field__error" role="alert">{{ errors.dueDate }}</p>
+      </div>
     </div>
 
-    <div class="field">
-      <label for="order-dueDate">Due date</label>
-      <input
-        id="order-dueDate"
-        v-model="form.dueDate"
-        type="date"
-        :min="minDate"
-        required
-        :aria-invalid="Boolean(errors.dueDate)"
-        :aria-describedby="errors.dueDate ? 'err-dueDate' : undefined"
-      />
-      <p v-if="errors.dueDate" id="err-dueDate" class="field__error" role="alert">{{ errors.dueDate }}</p>
-    </div>
+    <p v-if="formError" class="field__error" role="alert">{{ formError }}</p>
 
-    <p v-if="formError" class="field__error composer__error" role="alert">{{ formError }}</p>
-    <button type="submit" class="btn btn--primary composer__submit" :disabled="submitting">
-      {{ submitting ? 'Creating...' : 'Create order' }}
-    </button>
+    <footer class="order-form__actions">
+      <button type="button" class="btn btn--ghost" @click="emit('cancel')">Cancel</button>
+      <button type="submit" class="btn btn--primary" :disabled="submitting">
+        {{ submitting ? 'Creating...' : 'Create order' }}
+      </button>
+    </footer>
   </form>
 </template>

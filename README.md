@@ -8,6 +8,10 @@ A small but production-minded module for an AI-driven ERP/MES platform: manufact
 
 ![Due date range picker](docs/date-range-picker.png)
 
+![New order modal](docs/new-order-modal.png)
+
+![Sign in](docs/login.png)
+
 | Layer | Stack |
 | --- | --- |
 | Frontend | Vue 3 (`<script setup>`), **Pinia**, Vite, hand-written CSS, self-hosted fonts (Bricolage Grotesque, Instrument Sans, JetBrains Mono via `@fontsource`) |
@@ -185,7 +189,7 @@ backend/
 frontend/
   src/{api,components,stores,assets}, App.vue, main.js
   tests/
-docs/dashboard-desktop.png
+docs/  (screenshots: dashboard, mobile, date range picker, new-order modal, sign-in)
 ```
 
 ---
