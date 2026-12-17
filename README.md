@@ -218,8 +218,8 @@ SQLite needs a persistent disk, so the **SPA goes on Vercel** and the **Express 
 
 ### 2. SPA on Vercel
 
-1. Import the same GitHub repo in [Vercel](https://vercel.com); use the [`vercel.json`](vercel.json) at the repo root (build = frontend workspace, output = `frontend/dist`).
-2. Deploy from the **`develop`** branch (Production Branch can stay `main` later; Preview from `develop` is fine while iterating).
+1. In team [adilm0616-2122](https://vercel.com/adilm0616-2122) → **Add New… → Project**, import `muhammadadi-iL/sudu-production-order-dashboard`. Root Directory = repo root (uses [`vercel.json`](vercel.json): build frontend workspace → `frontend/dist`).
+2. Set **Production Branch** to **`develop`** while iterating (or leave `main` and open a Preview from `develop`).
 3. Environment variable:
    - `VITE_API_BASE_URL` = `https://sudu-production-order-api.onrender.com` (no trailing slash)
 4. After the first Vercel URL exists, set Render `CORS_ORIGIN` to that origin (comma-separate preview URLs if needed), then redeploy the API.
