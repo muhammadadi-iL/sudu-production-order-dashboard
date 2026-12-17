@@ -25,11 +25,29 @@ class OrderRepository {
     return this.statements.findById.get(id);
   }
 
+  /** Builds a parameterised WHERE clause from optional status and due-date range filters. */
+  static buildWhere({ status, dueFrom, dueTo } = {}) {
+    const clauses = [];
+    const params = {};
+    if (status) {
+      clauses.push('status = @status');
+      params.status = status;
+    }
+    if (dueFrom) {
+      clauses.push('due_date >= @dueFrom');
+      params.dueFrom = dueFrom;
+    }
+    if (dueTo) {
+      clauses.push('due_date <= @dueTo');
+      params.dueTo = dueTo;
+    }
+    return { where: clauses.length ? `WHERE ${clauses.join(' AND ')}` : '', params };
+  }
+
   /** Paginated, optionally filtered list. Sort column comes from a whitelist (never user input). */
-  list({ page, pageSize, status, sortColumn, direction }) {
-    const where = status ? 'WHERE status = @status' : '';
+  list({ page, pageSize, status, dueFrom, dueTo, sortColumn, direction }) {
+    const { where, params } = OrderRepository.buildWhere({ status, dueFrom, dueTo });
     const dir = direction === 'desc' ? 'DESC' : 'ASC';
-    const params = { status, limit: pageSize, offset: (page - 1) * pageSize };
     // When browsing the full list by due date, keep Completed work at the bottom so managers
     // see actionable orders first (still respects an explicit status filter).
     const completedLast =
@@ -39,18 +57,20 @@ class OrderRepository {
       .prepare(
         `SELECT * FROM production_orders ${where} ORDER BY ${completedLast} ${sortColumn} ${dir}, id ${dir} LIMIT @limit OFFSET @offset`,
       )
-      .all(params);
+      .all({ ...params, limit: pageSize, offset: (page - 1) * pageSize });
     const { total } = this.db
       .prepare(`SELECT COUNT(*) AS total FROM production_orders ${where}`)
-      .get(status ? { status } : {});
+      .get(params);
 
     return { rows, total };
   }
 
-  countByStatus() {
+  /** Per-status counts, honouring the due-date range but not the status filter itself. */
+  countByStatus({ dueFrom, dueTo } = {}) {
+    const { where, params } = OrderRepository.buildWhere({ dueFrom, dueTo });
     return this.db
-      .prepare('SELECT status, COUNT(*) AS count FROM production_orders GROUP BY status')
-      .all();
+      .prepare(`SELECT status, COUNT(*) AS count FROM production_orders ${where} GROUP BY status`)
+      .all(params);
   }
 
   updateStatus(id, status) {

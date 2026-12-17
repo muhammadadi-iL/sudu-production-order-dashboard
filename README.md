@@ -6,6 +6,8 @@ A small but production-minded module for an AI-driven ERP/MES platform: manufact
 
 <img src="docs/dashboard-mobile.png" alt="Dashboard on mobile" width="260" />
 
+![Due date range picker](docs/date-range-picker.png)
+
 | Layer | Stack |
 | --- | --- |
 | Frontend | Vue 3 (`<script setup>`), **Pinia**, Vite, hand-written CSS, self-hosted fonts (Bricolage Grotesque, Instrument Sans, JetBrains Mono via `@fontsource`) |
@@ -56,7 +58,7 @@ curl -X PATCH -H "Authorization: Bearer $TOKEN" -H 'content-type: application/js
 
 | Method & path | Purpose | Success | Errors |
 | --- | --- | --- | --- |
-| `GET /api/orders` | Paginated list (`page`, `pageSize` ≤ 100, `status`, `sortBy` = `dueDate\|quantity\|id`, `direction`). Returns `data` plus `meta` (`total`, `totalPages`, per-status `summary`) | 200 | 400 bad query, 401 |
+| `GET /api/orders` | Paginated list (`page`, `pageSize` ≤ 100, `status`, `dueFrom` / `dueTo` (`YYYY-MM-DD`, inclusive), `sortBy` = `dueDate\|quantity\|id`, `direction`). Returns `data` plus `meta` (`total`, `totalPages`, per-status `summary`) | 200 | 400 bad query, 401 |
 | `POST /api/orders` | Create order (`productName`, integer `quantity` > 0, `dueDate` as `YYYY-MM-DD`, not in the past) | 201 + `Location` | 400 with per-field `details`, 401 |
 | `PATCH /api/orders/:id` | Update status | 200 | 400, 401, 404, 409 forbidden transition |
 | `POST /api/auth/login` / `GET /api/auth/config` | JWT login / is auth on? | 200 | 400, 401 |
@@ -93,6 +95,10 @@ Layering is deliberate (SOLID): routes only translate HTTP, validators own input
 * Status workflow: `Pending ⇄ In Progress → Completed`. `Completed` is terminal; illegal moves return **409**. The UI shows only valid actions (Start / Back to Pending / Complete).
 * Due dates are strict calendar dates (`2026-02-30` is rejected) and cannot be in the past on creation.
 * **Priority score (mock AI, 0–100)** = 40 % quantity (log-scaled, saturating at 10 000 units) + 60 % urgency (linear over a 30-day horizon; overdue = max). Completed orders score 0. It is computed on read, not stored, because it depends on "today". It is intentionally deterministic and explainable — it is the seam where a real model could later be plugged in behind `computePriorityScore`.
+
+### Due-date range filter
+
+The orders toolbar has a custom Vue 3 **date range picker** (presets: Today, Yesterday, Last 7/30 Days, This/Last Month, Next 7/30 Days, Custom Range; two calendars with month/year dropdowns; Clear and Apply). Applying it sends `dueFrom`/`dueTo` to `GET /api/orders`; the status tabs and counts then reflect that range too. It is hand-built (no jQuery/moment) so it stays accessible, keyboard-operable (Esc closes, all days are buttons) and themed to the dashboard. Presets use the browser's local calendar day.
 
 ## Technical choices (and why)
 

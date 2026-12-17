@@ -99,6 +99,33 @@ describe('Orders API', () => {
       expect(res.body.data.map((o) => o.productName)).toEqual(['Open soon', 'Done earlier']);
     });
 
+    it('filters by due date range and scopes the status summary to it', async () => {
+      const mk = (productName, dueDate) => request(app).post('/api/orders').send({ ...payload, productName, dueDate });
+      await mk('A', '2026-12-20');
+      await mk('B', '2026-12-25');
+      await mk('C', '2027-01-10');
+      await request(app).patch('/api/orders/2').send({ status: 'In Progress' });
+
+      const res = await request(app).get('/api/orders?dueFrom=2026-12-21&dueTo=2027-01-31&sortBy=id').expect(200);
+      expect(res.body.data.map((o) => o.productName)).toEqual(['B', 'C']);
+      expect(res.body.meta).toMatchObject({
+        total: 2,
+        dueFrom: '2026-12-21',
+        dueTo: '2027-01-31',
+        summary: { Pending: 1, 'In Progress': 1, Completed: 0 },
+      });
+
+      const open = await request(app).get('/api/orders?dueTo=2026-12-20').expect(200);
+      expect(open.body.data.map((o) => o.productName)).toEqual(['A']);
+    });
+
+    it('rejects invalid or inverted due date ranges', async () => {
+      await request(app).get('/api/orders?dueFrom=2026-02-30').expect(400);
+      await request(app).get('/api/orders?dueTo=soon').expect(400);
+      const res = await request(app).get('/api/orders?dueFrom=2027-01-10&dueTo=2026-12-20').expect(400);
+      expect(res.body.error.details[0].field).toBe('dueFrom');
+    });
+
     it('rejects invalid query parameters', async () => {
       await request(app).get('/api/orders?status=Shipped').expect(400);
       await request(app).get('/api/orders?page=0').expect(400);

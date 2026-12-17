@@ -35,7 +35,7 @@ class OrderService {
     const { rows, total } = this.repository.list(query);
     const now = this.clock();
     const summary = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0]));
-    for (const { status, count } of this.repository.countByStatus()) summary[status] = count;
+    for (const { status, count } of this.repository.countByStatus(query)) summary[status] = count;
 
     return {
       data: rows.map((row) => toDto(row, now)),
@@ -43,6 +43,8 @@ class OrderService {
         total,
         page: query.page,
         pageSize: query.pageSize,
+        dueFrom: query.dueFrom ?? null,
+        dueTo: query.dueTo ?? null,
         totalPages: Math.max(Math.ceil(total / query.pageSize), 1),
         summary,
       },

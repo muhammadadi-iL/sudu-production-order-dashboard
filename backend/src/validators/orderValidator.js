@@ -66,6 +66,15 @@ const MAX_PAGE_SIZE = 100;
 const DEFAULT_PAGE_SIZE = 25;
 const SORT_FIELDS = { dueDate: 'due_date', id: 'id', quantity: 'quantity' };
 
+function parseDueBound(value, field, errors) {
+  if (value === undefined || value === '') return undefined;
+  if (!isValidIsoDate(value)) {
+    errors.push({ field, message: `${field} must be a valid date in YYYY-MM-DD format` });
+    return undefined;
+  }
+  return value;
+}
+
 function validateListQuery(query = {}) {
   const errors = [];
   const parsePositiveInt = (value, field, fallback, max = Infinity) => {
@@ -98,8 +107,14 @@ function validateListQuery(query = {}) {
     errors.push({ field: 'direction', message: 'direction must be asc or desc' });
   }
 
+  const dueFrom = parseDueBound(query.dueFrom, 'dueFrom', errors);
+  const dueTo = parseDueBound(query.dueTo, 'dueTo', errors);
+  if (dueFrom && dueTo && dueFrom > dueTo) {
+    errors.push({ field: 'dueFrom', message: 'dueFrom must be on or before dueTo' });
+  }
+
   assertNoErrors(errors);
-  return { page, pageSize, status, sortColumn: SORT_FIELDS[sortBy], direction };
+  return { page, pageSize, status, dueFrom, dueTo, sortColumn: SORT_FIELDS[sortBy], direction };
 }
 
 module.exports = { validateCreateOrder, validateStatusUpdate, validateOrderId, validateListQuery };

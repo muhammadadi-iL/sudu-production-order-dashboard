@@ -16,7 +16,7 @@ export const useOrdersStore = defineStore('orders', {
   state: () => ({
     orders: [],
     meta: { total: 0, page: 1, pageSize: 10, totalPages: 1, summary: { Pending: 0, 'In Progress': 0, Completed: 0 } },
-    filters: { status: '', sortBy: 'dueDate', direction: 'asc' },
+    filters: { status: '', dueFrom: '', dueTo: '', sortBy: 'dueDate', direction: 'asc' },
     loading: false,
     error: null,
     updatingIds: [],
@@ -34,6 +34,8 @@ export const useOrdersStore = defineStore('orders', {
           page,
           pageSize: this.meta.pageSize,
           status: this.filters.status,
+          dueFrom: this.filters.dueFrom,
+          dueTo: this.filters.dueTo,
           sortBy: this.filters.sortBy,
           direction: this.filters.direction,
         });

@@ -6,6 +6,7 @@ import LoginForm from './components/LoginForm.vue';
 import OrderForm from './components/OrderForm.vue';
 import OrderTable from './components/OrderTable.vue';
 import SummaryCards from './components/SummaryCards.vue';
+import DateRangePicker from './components/DateRangePicker.vue';
 
 const auth = useAuthStore();
 const orders = useOrdersStore();
@@ -20,6 +21,11 @@ watch(
   (ready) => ready && orders.fetchOrders(1),
   { immediate: true },
 );
+
+const dueRange = computed({
+  get: () => ({ from: orders.filters.dueFrom, to: orders.filters.dueTo }),
+  set: ({ from, to }) => orders.setFilter({ dueFrom: from, dueTo: to }),
+});
 
 const sortValue = computed({
   get: () => `${orders.filters.sortBy}:${orders.filters.direction}`,
@@ -90,6 +96,7 @@ async function changeStatus(order, status) {
         <div class="toolbar">
           <h2 id="orders-heading">Orders <span class="count">{{ orders.meta.total }}</span></h2>
           <div class="toolbar__controls">
+            <DateRangePicker v-model="dueRange" label="Due date" />
             <label for="sort">Sort by</label>
             <select id="sort" v-model="sortValue">
               <option value="dueDate:asc">Due date (soonest)</option>

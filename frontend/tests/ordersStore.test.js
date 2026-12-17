@@ -27,6 +27,15 @@ describe('orders store', () => {
     expect(store.loading).toBe(false);
   });
 
+  it('sends the due-date range filter and resets to page 1', async () => {
+    ordersApi.list.mockResolvedValue(page([order]));
+    const store = useOrdersStore();
+    await store.setFilter({ dueFrom: '2026-12-01', dueTo: '2026-12-31' });
+    expect(ordersApi.list).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1, dueFrom: '2026-12-01', dueTo: '2026-12-31' }),
+    );
+  });
+
   it('captures API failures as a user-facing error', async () => {
     ordersApi.list.mockRejectedValue(new Error('Cannot reach the server'));
     const store = useOrdersStore();
