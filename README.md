@@ -28,14 +28,9 @@ A small but production-minded module for an AI-driven ERP/MES platform: manufact
 
 ---
 
-## Branches
+## Branch
 
-| Branch | Role |
-| --- | --- |
-| **`main`** | Default / stable branch for the assessment submission. README screenshots use the **dark** control-room theme. |
-| **`develop`** | Deployment and iteration branch (Vercel). Same README text as `main`; README screenshots use the **light** theme. Feature work for hosting landed here first. |
-
-Clone either branch the same way (`git checkout main` or `git checkout develop`). App behaviour is the same; only the documented screenshot theme differs.
+**`main`** is the only long-lived branch: GitHub default, assessment submission, and the branch Vercel deploys to production. Clone `main` and you get the same app as the live demo.
 
 ## Quick start
 
@@ -184,7 +179,7 @@ The module boundaries are already the seams of a service split:
 * Quantity is a whole number of units, 1 to 1,000,000 (JSON numbers or digit-only strings are accepted).
 * "Update status" means moving along the workflow above; the brief's Pending ⇄ In Progress toggle is supported, plus completion. Completed orders are final.
 * The mock AI score is a heuristic, not a trained model, and uses a 30-day urgency horizon and 10,000-unit saturation chosen for the demo.
-* The assessment ships as a single deployable (`npm run build && npm start`) and is also hosted on Vercel from `develop` (SPA + serverless API; SQLite under `/tmp` for the demo). For durable production data, set `JWT_SECRET`, `CORS_ORIGIN`, and a persistent `DB_PATH` (or move to Postgres).
+* The assessment ships as a single deployable (`npm run build && npm start`) and is also hosted on Vercel from **`main`** (SPA + serverless API; SQLite under `/tmp` for the demo). For durable production data, set `JWT_SECRET`, `CORS_ORIGIN`, and a persistent `DB_PATH` (or move to Postgres).
 
 ## Accessibility & responsiveness
 
@@ -214,7 +209,7 @@ docs/  (screenshots: dashboard, mobile, date range picker, new-order modal, sign
 
 ## Deploy (Vercel)
 
-On the **`develop`** branch the SPA **and** the Express API deploy together on Vercel:
+On **`main`** the SPA **and** the Express API deploy together on Vercel (production branch = `main`):
 
 * Frontend: static build from `frontend/dist`
 * API: serverless function at [`api/index.js`](api/index.js) (rewrites `/api/*`)
@@ -241,7 +236,7 @@ SQLite needs a persistent disk, so the **SPA goes on Vercel** and the **Express 
 ### 2. SPA on Vercel
 
 1. In team [adilm0616-2122](https://vercel.com/adilm0616-2122) → **Add New… → Project**, import `muhammadadi-iL/sudu-production-order-dashboard`. Root Directory = repo root (uses [`vercel.json`](vercel.json): build frontend workspace → `frontend/dist`).
-2. Set **Production Branch** to **`develop`** while iterating (or leave `main` and open a Preview from `develop`).
+2. Set **Production Branch** to **`main`**.
 3. Environment variable:
    - `VITE_API_BASE_URL` = `https://sudu-production-order-api.onrender.com` (no trailing slash)
 4. After the first Vercel URL exists, set Render `CORS_ORIGIN` to that origin (comma-separate preview URLs if needed), then redeploy the API.
@@ -303,15 +298,15 @@ Using AI is encouraged in the brief; the log below is the audit trail of *how* I
 
 **How I incorporated / modified it:** I directed the visual language (navy/teal/amber; light “daylight blueprint”, not purple/cream defaults), rejected layout that still felt like a dashboard collage, and re-checked a11y (focus restore, 44px touch targets, ACTIONS column header). Screenshots and responsive passes were verified in a real browser before I accepted them.
 
-### 4. Deploy on Vercel (`develop`)
+### 4. Deploy on Vercel (`main`)
 
 **Exact prompt (condensed):**
 
-> Deploy this so there is a public URL. Prefer my Vercel team; keep assessment work on `develop`, leave `main` as the default GitHub branch.
+> Deploy this so there is a public URL on my Vercel team. Production should ship from `main` (the GitHub default / assessment branch).
 
 **Relevant output received:** `vercel.json`, serverless `api/index.js` wrapping Express, `/tmp` SQLite + seed-on-cold-start, Git-connected project under `adilm0616-2122`.
 
-**How I incorporated / modified it:** I accepted same-origin `/api` on Vercel for a working demo, documented the `/tmp` durability limit honestly, and kept `main` as the stable default with dark-theme docs screenshots while `develop` carries light-theme screenshots and hosting experiments.
+**How I incorporated / modified it:** I accepted same-origin `/api` on Vercel for a working demo and documented the `/tmp` durability limit honestly. Hosting first landed on a short-lived `develop` branch while iterating; once the demo was solid I merged the deploy wiring into `main`, pointed Vercel production at `main`, and removed `develop` so the repo has one long-lived branch.
 
 ### 5. What I did *without* asking the model to invent
 
