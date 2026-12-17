@@ -30,10 +30,14 @@ class OrderRepository {
     const where = status ? 'WHERE status = @status' : '';
     const dir = direction === 'desc' ? 'DESC' : 'ASC';
     const params = { status, limit: pageSize, offset: (page - 1) * pageSize };
+    // When browsing the full list by due date, keep Completed work at the bottom so managers
+    // see actionable orders first (still respects an explicit status filter).
+    const completedLast =
+      !status && sortColumn === 'due_date' ? `CASE status WHEN 'Completed' THEN 1 ELSE 0 END ASC,` : '';
 
     const rows = this.db
       .prepare(
-        `SELECT * FROM production_orders ${where} ORDER BY ${sortColumn} ${dir}, id ${dir} LIMIT @limit OFFSET @offset`,
+        `SELECT * FROM production_orders ${where} ORDER BY ${completedLast} ${sortColumn} ${dir}, id ${dir} LIMIT @limit OFFSET @offset`,
       )
       .all(params);
     const { total } = this.db

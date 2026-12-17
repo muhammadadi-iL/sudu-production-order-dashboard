@@ -22,7 +22,7 @@ describe('validateCreateOrder', () => {
     ['zero quantity', { quantity: 0 }, 'quantity'],
     ['negative quantity', { quantity: -5 }, 'quantity'],
     ['fractional quantity', { quantity: 1.5 }, 'quantity'],
-    ['quantity as string', { quantity: '10' }, 'quantity'],
+    ['quantity as decimal string', { quantity: '10.5' }, 'quantity'],
     ['blank product name', { productName: '   ' }, 'productName'],
     ['impossible calendar date', { dueDate: '2026-02-30' }, 'dueDate'],
     ['wrong date format', { dueDate: '31/12/2026' }, 'dueDate'],
@@ -39,6 +39,10 @@ describe('validateCreateOrder', () => {
 
   it('accepts today as a due date', () => {
     expect(() => validateCreateOrder({ ...valid, dueDate: '2026-12-17' }, { now: FIXED_NOW })).not.toThrow();
+  });
+
+  it('coerces whole-number quantity strings', () => {
+    expect(validateCreateOrder({ ...valid, quantity: '42' }, { now: FIXED_NOW }).quantity).toBe(42);
   });
 
   it('reports every invalid field at once', () => {

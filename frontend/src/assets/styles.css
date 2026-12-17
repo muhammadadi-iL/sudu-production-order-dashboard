@@ -8,7 +8,7 @@
   --primary-dark: #2c3aa3;
   --danger: #b3261e;
   --radius: 12px;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
 }

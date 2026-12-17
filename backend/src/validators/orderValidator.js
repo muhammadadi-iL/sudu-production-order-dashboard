@@ -21,7 +21,11 @@ function validateCreateOrder(body, { now = new Date() } = {}) {
     errors.push({ field: 'productName', message: `productName must be at most ${MAX_PRODUCT_NAME_LENGTH} characters` });
   }
 
-  const quantity = input.quantity;
+  // Accept whole-number strings (common from form encodings / manual API calls) then re-validate.
+  let quantity = input.quantity;
+  if (typeof quantity === 'string' && /^-?\d+$/.test(quantity.trim())) {
+    quantity = Number(quantity.trim());
+  }
   if (typeof quantity !== 'number' || !Number.isInteger(quantity)) {
     errors.push({ field: 'quantity', message: 'quantity must be a whole number' });
   } else if (quantity <= 0) {

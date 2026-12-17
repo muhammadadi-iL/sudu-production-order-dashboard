@@ -51,7 +51,12 @@ export async function request(path, { method = 'GET', body, params } = {}) {
   if (!response.ok) {
     const error = payload?.error ?? {};
     if (response.status === 401 && token) onUnauthorized();
-    throw new ApiError(response.status, error.code ?? 'HTTP_ERROR', error.message ?? response.statusText, error.details);
+    throw new ApiError(
+      response.status,
+      error.code ?? 'HTTP_ERROR',
+      error.message ?? response.statusText,
+      Array.isArray(error.details) ? error.details : [],
+    );
   }
   return payload;
 }

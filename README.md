@@ -123,6 +123,7 @@ Run with coverage: `npm run test -w backend -- --coverage`.
 
 **What is already in place for "thousands of orders":**
 
+* Default due-date listing keeps **Completed** orders after open ones so the first page stays actionable.
 * Server-side **pagination** (hard cap of 100/page), filtering and whitelisted sorting — the browser never receives the full table.
 * **Indexes** on `(status, due_date)` and `due_date` matching the dashboard queries; per-status counts come from one grouped query.
 * Prepared statements, WAL mode (readers don't block the writer), request body size limit, and rate limiting on login.
@@ -152,8 +153,8 @@ The module boundaries are already the seams of a service split:
 
 * Single role: an authenticated **manufacturing manager** who may view, create and update any order; one demo user configured by environment variables (no registration, no per-user ownership).
 * Order IDs are DB integers displayed as `PO-0001`; the numeric `id` is used in URLs.
-* Due dates are calendar dates (no time or timezone) and are compared with **UTC** "today". Creating an order due in the past is rejected.
-* Quantity is a whole number of units, 1 to 1,000,000.
+* Due dates are calendar dates (no time-of-day). "Today" uses the **server local calendar date** (and the browser local date in the form) so managers near UTC offsets are not blocked around midnight. Creating an order due in the past is rejected.
+* Quantity is a whole number of units, 1 to 1,000,000 (JSON numbers or digit-only strings are accepted).
 * "Update status" means moving along the workflow above; the brief's Pending ⇄ In Progress toggle is supported, plus completion. Completed orders are final.
 * The mock AI score is a heuristic, not a trained model, and uses a 30-day urgency horizon and 10,000-unit saturation chosen for the demo.
 * Hosting is out of scope; the app is a single deployable (`npm run build && npm start`) ready for Render/Fly/Railway. If deploying, set `NODE_ENV=production`, `JWT_SECRET`, `CORS_ORIGIN`, and mount a persistent volume for `DB_PATH`.

@@ -10,9 +10,16 @@ function isValidIsoDate(value) {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
-/** Today's date as YYYY-MM-DD in UTC. */
+/**
+ * "Today" as YYYY-MM-DD in the server's local timezone.
+ * Using local (not UTC) matches browser `<input type="date">` values and avoids
+ * rejecting a manager's "today" around midnight near positive UTC offsets.
+ */
 function todayIso(now = new Date()) {
-  return now.toISOString().slice(0, 10);
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
 }
 
 /** Whole days from `from` to `to` (both YYYY-MM-DD). Negative when `to` is earlier. */

@@ -21,7 +21,20 @@ function createApp({ db, config, clock = () => new Date() }) {
   const orderService = new OrderService(new OrderRepository(db), { clock });
 
   app.disable('x-powered-by');
-  app.use(helmet());
+  // Helmet's default CSP enables upgrade-insecure-requests + HSTS, which breaks plain-HTTP
+  // local/single-process deploys (`npm start`). Keep the useful headers; soften CSP for HTTP.
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          'upgrade-insecure-requests': null,
+        },
+      },
+      strictTransportSecurity: config.isProduction ? undefined : false,
+      crossOriginEmbedderPolicy: false,
+    }),
+  );
   app.use(cors({ origin: config.corsOrigin }));
   app.use(express.json({ limit: '10kb' }));
 

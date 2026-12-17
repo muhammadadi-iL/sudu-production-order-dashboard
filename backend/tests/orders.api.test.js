@@ -52,6 +52,14 @@ describe('Orders API', () => {
       const res = await request(app).get('/api/orders').expect(200);
       expect(res.body.meta.total).toBe(1);
     });
+
+    it('accepts whole-number quantity strings', async () => {
+      const res = await request(app)
+        .post('/api/orders')
+        .send({ ...payload, quantity: '25' })
+        .expect(201);
+      expect(res.body.quantity).toBe(25);
+    });
   });
 
   describe('GET /api/orders', () => {
@@ -79,6 +87,16 @@ describe('Orders API', () => {
 
       const res = await request(app).get('/api/orders?status=In%20Progress').expect(200);
       expect(res.body.data.map((o) => o.id)).toEqual([2]);
+    });
+
+    it('lists open orders before completed when sorting by due date', async () => {
+      await request(app).post('/api/orders').send({ ...payload, productName: 'Open soon', dueDate: '2026-12-20' });
+      await request(app).post('/api/orders').send({ ...payload, productName: 'Done earlier', dueDate: '2026-12-18' });
+      await request(app).patch('/api/orders/2').send({ status: 'In Progress' });
+      await request(app).patch('/api/orders/2').send({ status: 'Completed' });
+
+      const res = await request(app).get('/api/orders?sortBy=dueDate&direction=asc').expect(200);
+      expect(res.body.data.map((o) => o.productName)).toEqual(['Open soon', 'Done earlier']);
     });
 
     it('rejects invalid query parameters', async () => {

@@ -4,14 +4,20 @@ import { ApiError } from '../api/client';
 
 const emit = defineEmits(['submit']);
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** Local calendar YYYY-MM-DD (not UTC) so the date picker matches the manager's timezone. */
+const todayLocal = (d = new Date()) => {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+};
 const blank = () => ({ productName: '', quantity: '', dueDate: '' });
 
 const form = reactive(blank());
 const errors = reactive({});
 const submitting = ref(false);
 const formError = ref('');
-const minDate = computed(today);
+const minDate = computed(() => todayLocal());
 
 function validate() {
   const found = {};
@@ -19,7 +25,7 @@ function validate() {
   const qty = Number(form.quantity);
   if (form.quantity === '' || !Number.isInteger(qty) || qty <= 0) found.quantity = 'Quantity must be a whole number greater than 0';
   if (!form.dueDate) found.dueDate = 'Due date is required';
-  else if (form.dueDate < today()) found.dueDate = 'Due date cannot be in the past';
+  else if (form.dueDate < todayLocal()) found.dueDate = 'Due date cannot be in the past';
   return found;
 }
 
