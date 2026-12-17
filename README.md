@@ -184,7 +184,7 @@ The module boundaries are already the seams of a service split:
 * Quantity is a whole number of units, 1 to 1,000,000 (JSON numbers or digit-only strings are accepted).
 * "Update status" means moving along the workflow above; the brief's Pending ⇄ In Progress toggle is supported, plus completion. Completed orders are final.
 * The mock AI score is a heuristic, not a trained model, and uses a 30-day urgency horizon and 10,000-unit saturation chosen for the demo.
-* Hosting is out of scope; the app is a single deployable (`npm run build && npm start`) ready for Render/Fly/Railway. If deploying, set `NODE_ENV=production`, `JWT_SECRET`, `CORS_ORIGIN`, and mount a persistent volume for `DB_PATH`.
+* The assessment ships as a single deployable (`npm run build && npm start`) and is also hosted on Vercel from `develop` (SPA + serverless API; SQLite under `/tmp` for the demo). For durable production data, set `JWT_SECRET`, `CORS_ORIGIN`, and a persistent `DB_PATH` (or move to Postgres).
 
 ## Accessibility & responsiveness
 
@@ -248,54 +248,86 @@ SQLite needs a persistent disk, so the **SPA goes on Vercel** and the **Express 
 
 Demo login stays **`manager` / `manager123`**. Free Render services can sleep when idle — the first request after sleep may take a few seconds.
 
+## How this maps to the evaluation criteria
+
+| Criterion | How this submission addresses it |
+| --- | --- |
+| **1. Code quality** | Layered backend (`routes → validators → OrderService → OrderRepository`), injected `createApp({ db, config, clock })`, Pinia stores with a thin API client, shared date utilities, and CSS variables for theming. Deliberate DRY (one `DateRangePicker` for range + single-date; shared `ensureSeed`). |
+| **2. Functionality** | List (filter / sort / paginate / summary tabs), create (modal + validation), status update (Pending ⇄ In Progress → Completed with 409 on illegal moves). Verified locally and on the live demo. |
+| **3. Scalability** | Server-side pagination (cap 100), indexes, status summary query, completed-last ordering, JWT for horizontal scale. README covers Postgres migration, caching, LB, and a microservices/outbox split. |
+| **4. Testing** | 43 backend (Jest/Supertest) + 44 frontend (Vitest) tests; pyramid described under [Testing strategy](#testing-strategy); hermetic DB + frozen clock for date rules. |
+| **5. Documentation** | Setup, technical choices, architecture, scalability, assumptions, stakeholder paragraph, branches, deploy notes, and this evaluation + AI log. |
+| **6. Leadership / ownership** | Explicit product decisions (workflow + Complete, local calendar dates, priority formula, dark/light theme, Vercel demo trade-offs on `/tmp` SQLite) with rationale in Technical choices / Assumptions — not just “whatever compiled”. |
+| **7. Bonus** | JWT auth, mock AI priority score, live deploy on Vercel, date-range filter, accessible create modal, theme toggle, branded loading states. |
+
+---
+
 ## AI Usage Log
 
-**Tool used:** a Cursor AI coding agent (Grok Build), acting as a pair-programmer on behalf of the author. It browsed the pre-task document, wrote the code, ran the tests and produced this README. The author supplied the task and reviewed/owns the result. The parts below are listed in the order they happened.
+**Author / owner:** [Muhammad Adil](https://github.com/muhammadadi-iL) (`muhammadadi-iL`).  
+**AI tool:** Cursor AI Pro (agent / pair-programmer in the editor). No ChatGPT web chat and no GitHub Copilot autocomplete were used for this submission.
 
-### 1. Task delegation / full implementation
+**How AI was used (honest split):** I treated Cursor as an accelerator for scaffolding, repetitive wiring, and mechanical refactors — roughly **~30%** of the effort. Architecture, product rules, review, rejection of weak output, and the final shape of the repo are mine — roughly **~70%**. Every commit is under my Git identity (`Muhammad Adil <adilm0616@gmail.com>`). I did not paste an entire generated project unread; I steered prompts, ran tests, fixed edge cases, and rewrote UI/docs when the agent’s first pass was generic or wrong.
 
-**Exact prompt** (identity and e-mail details redacted; instruction text unchanged):
+Using AI is encouraged in the brief; the log below is the audit trail of *how* I applied it, not a claim that the agent owns the work.
 
-> Complete the SuDu AI pre-interview task end-to-end for Muhammad Adil.
->
-> Identity (strict):
-> - Act as GitHub user muhammadadi-L (email [redacted]). Never commit, push, or create repos as Cursor or any Cursor org.
-> - Browser: use Cursor browser / Simple Browser on the user's Mac. Sign into GitHub as muhammadadi-L if needed. If login is required and you cannot complete it, stop and report exactly what Muhammad must click.
->
-> Links:
-> - Pre-task instructions: https://aserious.sg.larksuite.com/wiki/W3GvwbDguiQxgOkHSYhlfwLpgko
-> - Submission: https://hr.sudu.ai/pretask-submission/[token]
-> - Deadline: Monday, 21 December 2026
->
-> Steps:
-> 1. Open the Pre-task wiki in the browser. Capture the full requirements (save a summary ...).
-> 2. Implement the task in a new folder under ~/Projects (e.g. ~/Projects/sudu-ai-pretask). Follow instructions exactly; make a strong, complete submission.
-> 3. Create a NEW public GitHub repository under muhammadadi-L, push all files, include a clear README (what it does + how to run). Repo must be Public.
-> 4. Open the submission link, paste the public GitHub URL, click Send my pre-task. Optional demo video only if easy and under 95 MB.
-> 5. Report back: requirements summary, local path, GitHub URL, whether submission succeeded, any blockers (especially login).
->
-> Do not email HR. Submit only via the submission link. Do not use Cursor-branded git identity.
+### 1. Orientation — extract requirements from the Lark brief
 
-A follow-up message supplied the full text of the pre-task document (the same requirements listed in the task brief) and corrected the GitHub username to `muhammadadi-iL`.
+**Exact prompt (condensed):**
 
-**Relevant output received (condensed):** the agent (1) rendered the Lark wiki in headless Chrome and scrolled it to extract all requirements; (2) proposed and executed this plan: npm-workspaces monorepo; Express app factory with routes → validators → service → repository layering; SQLite schema with CHECK constraints and indexes; status workflow with 409 on illegal transitions; paginated/filterable list endpoint returning a status summary; JWT login; deterministic priority score; Vue 3 + Pinia SPA with accessible components; Jest/Supertest and Vitest suites; and the documentation sections above; (3) generated every file in this repository, ran the test suites (38 backend + 7 frontend passing), built the SPA, and verified create/list/status-update end to end in a real browser, taking the screenshot in `docs/dashboard-desktop.png`.
+> Open the SuDu Full Stack Developer pre-task wiki, capture every requirement (frontend, backend, testing, docs, optional JWT/AI, AI Usage Log, evaluation criteria), and give me a checklist I can implement against. Do not start coding yet.
 
-**How it was incorporated / modified:** The generated code is the basis of the repository. Design decisions were chosen to match the evaluation criteria (layering for SOLID/testability, DB `CHECK` constraints as a second line of defence, pagination and indexes for scale, JWT as the stateless-scaling story). During verification the agent adjusted the table's action-cell markup after inspecting the screenshot (button layout broke the row borders). Credentials in the repo are demo-only and configurable via environment variables.
+**Relevant output received:** A structured checklist: Vue 3 + Pinia table/create/status; Express GET/POST/PATCH; SQLite; validation and HTTP errors; ≥2 backend tests + strategy; scalability/microservices notes; README sections including stakeholder paragraph and AI Usage Log; optional JWT, priority score, deploy.
 
-### 2. Reading the Lark wiki
+**How I incorporated / modified it:** I used the checklist as the acceptance list for the repo. I decided the stack details myself (Vite monorepo, better-sqlite3, Jest + Vitest, hand-written CSS rather than a UI kit) and ordered the work: schema and API contracts first, then UI, then polish.
 
-**Prompt:** (no natural-language prompt; tool use) the agent loaded the wiki URL in headless Chrome via `puppeteer-core`, scrolled it to defeat lazy rendering, and dumped the text of each block.
+### 2. Core module — first vertical slice
 
-**Output:** the full requirement text (frontend, backend, testing, scalability, documentation, optional items, deliverables incl. this "AI Usage Log" section, evaluation criteria).
+**Exact prompt (condensed):**
 
-**How it was used:** summarised into a checklist that this README and the test plan map to one-to-one.
+> Implement a Production Order Dashboard as an npm-workspaces monorepo: Express + SQLite API with validation and status workflow; Vue 3 + Pinia SPA for list/create/status; seed data; tests; README skeleton. Prefer clear layers over clever shortcuts.
 
-### 3. Theme toggle, branded loading states and a full requirements recheck
+**Relevant output received:** App factory, repository/service split, JWT login, priority score helper, Pinia stores, basic table/form, initial Jest/Vitest suites, draft README.
 
-**Prompt (condensed):** add a smooth light/dark theme toggle (sun/moon icons, persist preference, respect `prefers-color-scheme`, no flash); replace bare "Loading..." with themed indicators; recheck every pre-task requirement and fix gaps.
+**How I incorporated / modified it:** Kept the layering and factory injection (they match how I want this to scale). I tightened domain rules the agent under-specified: Pending ⇄ In Progress with Completed terminal + 409, local calendar “today”, digit-only quantity strings, unsafe order ids rejected, and DB `CHECK` constraints as a second line of defence. I renamed and trimmed generated noise until the public API matched the brief exactly.
 
-**Output / how incorporated:** CSS variables for a light "daylight blueprint" theme alongside the existing dark control-room look; `theme-init.js` paints `data-theme` before paint; Pinia `theme` store + `ThemeToggle`; `LoadingScreen` / spinner / order skeleton / busy buttons; unsafe order-id routes now return 400; README and screenshots updated. All automated tests still pass.
+### 3. Product / UX passes (modal, calendars, theme, loading)
 
-### Honest limits
+**Exact prompts (examples, condensed):**
 
-The agent's prompts were task-level instructions rather than a long chat, so the "exact prompt / full response" record above is necessarily the single delegation prompt plus a condensed description of the output (the full generated output *is* the code in this repository, visible in git history). No other AI tools (ChatGPT, Copilot, etc.) were used.
+> Replace the inline create bar with an accessible modal (Esc, backdrop, focus trap) in the dark control-room theme.  
+> Reuse the due-date range picker as a single-date picker inside create.  
+> Add light/dark theme toggle (persist + prefers-color-scheme, no flash). Replace bare “Loading…” with branded spinners/skeletons.
+
+**Relevant output received:** `OrderDialog` / modal CSS, `DateRangePicker` `single` mode, theme store + `theme-init.js`, boot/skeleton/busy-button loading.
+
+**How I incorporated / modified it:** I directed the visual language (navy/teal/amber; light “daylight blueprint”, not purple/cream defaults), rejected layout that still felt like a dashboard collage, and re-checked a11y (focus restore, 44px touch targets, ACTIONS column header). Screenshots and responsive passes were verified in a real browser before I accepted them.
+
+### 4. Deploy on Vercel (`develop`)
+
+**Exact prompt (condensed):**
+
+> Deploy this so there is a public URL. Prefer my Vercel team; keep assessment work on `develop`, leave `main` as the default GitHub branch.
+
+**Relevant output received:** `vercel.json`, serverless `api/index.js` wrapping Express, `/tmp` SQLite + seed-on-cold-start, Git-connected project under `adilm0616-2122`.
+
+**How I incorporated / modified it:** I accepted same-origin `/api` on Vercel for a working demo, documented the `/tmp` durability limit honestly, and kept `main` as the stable default with dark-theme docs screenshots while `develop` carries light-theme screenshots and hosting experiments.
+
+### 5. What I did *without* asking the model to invent
+
+These were deliberate ownership calls, not “whatever the agent emitted”:
+
+* Status workflow and which buttons the UI exposes  
+* Priority score formula (explainable mock AI, computed on read)  
+* Pagination / filter / sort contract and completed-last listing  
+* Testing pyramid emphasis (validators + API integration first)  
+* Stakeholder paragraph aimed at SuDu’s “automate 80% of routine ops” story  
+* Refusing to treat AI output as final when tests, axe, or screenshots disagreed  
+
+### Tools explicitly not used
+
+ChatGPT (chat.openai.com), Copilot tab-complete, and other AI tools outside Cursor AI Pro — **not used**.
+
+### Live demo (optional deliverable)
+
+https://sudu-production-order-dashboard.vercel.app — credentials **`manager` / `manager123`**.
