@@ -54,8 +54,8 @@ async function onSubmit() {
 </script>
 
 <template>
-  <form class="card form" novalidate aria-labelledby="create-heading" @submit.prevent="onSubmit">
-    <h2 id="create-heading">New production order</h2>
+  <form class="composer" novalidate aria-labelledby="create-heading" @submit.prevent="onSubmit">
+    <h2 id="create-heading" class="composer__title">New production order</h2>
 
     <div class="field">
       <label for="order-productName">Product name</label>
@@ -102,8 +102,8 @@ async function onSubmit() {
       <p v-if="errors.dueDate" id="err-dueDate" class="field__error" role="alert">{{ errors.dueDate }}</p>
     </div>
 
-    <p v-if="formError" class="field__error" role="alert">{{ formError }}</p>
-    <button type="submit" class="btn btn--primary" :disabled="submitting">
+    <p v-if="formError" class="field__error composer__error" role="alert">{{ formError }}</p>
+    <button type="submit" class="btn btn--primary composer__submit" :disabled="submitting">
       {{ submitting ? 'Creating...' : 'Create order' }}
     </button>
   </form>

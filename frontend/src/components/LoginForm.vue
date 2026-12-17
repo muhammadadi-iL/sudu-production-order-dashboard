@@ -22,7 +22,8 @@ async function onSubmit() {
 
 <template>
   <main class="login">
-    <form class="card form" aria-labelledby="login-heading" @submit.prevent="onSubmit">
+    <form class="login__panel form" aria-labelledby="login-heading" @submit.prevent="onSubmit">
+      <p class="eyebrow">SuDu AI &middot; ERP</p>
       <h1 id="login-heading">Sign in</h1>
       <p class="muted">Demo credentials are pre-filled: <code>manager</code> / <code>manager123</code></p>
       <div class="field">

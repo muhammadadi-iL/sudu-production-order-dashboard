@@ -61,23 +61,34 @@ async function changeStatus(order, status) {
 
   <template v-else>
     <header class="topbar">
-      <div>
-        <p class="eyebrow">SuDu AI ERP</p>
-        <h1>Production Order Dashboard</h1>
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true" />
+        <span class="brand__name">SuDu AI <span>ERP</span></span>
       </div>
-      <button v-if="auth.authEnabled" type="button" class="btn" @click="auth.logout()">Sign out</button>
+      <button v-if="auth.authEnabled" type="button" class="btn btn--ghost btn--small" @click="auth.logout()">Sign out</button>
     </header>
 
-    <main id="main" class="layout">
+    <main id="main" class="shell">
       <div class="sr-live visually-hidden" role="status" aria-live="polite">{{ notice }}</div>
 
-      <aside>
-        <OrderForm @submit="createOrder" />
-      </aside>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero__copy">
+          <p class="eyebrow">Manufacturing &middot; Live orders</p>
+          <h1 id="page-title">Production Order Dashboard</h1>
+          <p class="lede">Create orders, move them through the workflow and let the priority score tell you what to build first.</p>
+        </div>
+        <SummaryCards
+          :summary="orders.meta.summary"
+          :active-status="orders.filters.status"
+          @select="(status) => orders.setFilter({ status })"
+        />
+      </section>
 
-      <section aria-labelledby="orders-heading" class="card">
+      <OrderForm @submit="createOrder" />
+
+      <section aria-labelledby="orders-heading" class="board">
         <div class="toolbar">
-          <h2 id="orders-heading">Orders <span class="muted">({{ orders.meta.total }})</span></h2>
+          <h2 id="orders-heading">Orders <span class="count">{{ orders.meta.total }}</span></h2>
           <div class="toolbar__controls">
             <label for="sort">Sort by</label>
             <select id="sort" v-model="sortValue">
@@ -89,18 +100,12 @@ async function changeStatus(order, status) {
           </div>
         </div>
 
-        <SummaryCards
-          :summary="orders.meta.summary"
-          :active-status="orders.filters.status"
-          @select="(status) => orders.setFilter({ status })"
-        />
-
         <p v-if="orders.error" class="banner banner--error" role="alert">
           {{ orders.error }}
           <button type="button" class="btn btn--small" @click="orders.fetchOrders()">Retry</button>
         </p>
-        <p v-else-if="orders.loading && !orders.orders.length" class="muted" role="status">Loading orders...</p>
-        <p v-else-if="orders.isEmpty" class="muted" role="status">No production orders found.</p>
+        <p v-else-if="orders.loading && !orders.orders.length" class="muted pad" role="status">Loading orders...</p>
+        <p v-else-if="orders.isEmpty" class="muted pad" role="status">No production orders found.</p>
 
         <OrderTable
           v-if="orders.orders.length"
@@ -111,13 +116,13 @@ async function changeStatus(order, status) {
         />
 
         <nav v-if="orders.meta.totalPages > 1" class="pager" aria-label="Orders pagination">
-          <button type="button" class="btn btn--small" :disabled="orders.meta.page <= 1" @click="orders.fetchOrders(orders.meta.page - 1)">
+          <button type="button" class="btn btn--ghost btn--small" :disabled="orders.meta.page <= 1" @click="orders.fetchOrders(orders.meta.page - 1)">
             Previous
           </button>
           <span aria-current="page">Page {{ orders.meta.page }} of {{ orders.meta.totalPages }}</span>
           <button
             type="button"
-            class="btn btn--small"
+            class="btn btn--ghost btn--small"
             :disabled="orders.meta.page >= orders.meta.totalPages"
             @click="orders.fetchOrders(orders.meta.page + 1)"
           >

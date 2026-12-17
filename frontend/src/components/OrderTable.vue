@@ -2,6 +2,7 @@
 import StatusBadge from './StatusBadge.vue';
 import PriorityBadge from './PriorityBadge.vue';
 import { actionsForStatus } from '../stores/orders';
+import { dueHint } from '../utils/dueDate';
 
 defineProps({
   orders: { type: Array, required: true },
@@ -12,6 +13,12 @@ defineEmits(['change-status']);
 
 const formatDate = (iso) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+const actionClass = (status) => ({
+  'btn--start': status === 'In Progress',
+  'btn--complete': status === 'Completed',
+  'btn--ghost': status === 'Pending',
+});
 </script>
 
 <template>
@@ -28,34 +35,47 @@ const formatDate = (iso) =>
           <th scope="col">Status</th>
           <th scope="col">Due Date</th>
           <th scope="col">Priority</th>
-          <th scope="col">Actions</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="order in orders" :key="order.id" data-testid="order-row">
-          <th scope="row" data-label="Order ID">{{ order.orderId }}</th>
-          <td data-label="Product Name">{{ order.productName }}</td>
+        <tr
+          v-for="(order, index) in orders"
+          :key="order.id"
+          data-testid="order-row"
+          :class="{ 'is-done': order.status === 'Completed' }"
+          :style="{ '--i': Math.min(index, 12) }"
+        >
+          <th scope="row" data-label="Order ID" class="cell-id">{{ order.orderId }}</th>
+          <td data-label="Product" class="cell-name">{{ order.productName }}</td>
           <td data-label="Quantity" class="num">{{ order.quantity.toLocaleString() }}</td>
           <td data-label="Status"><StatusBadge :status="order.status" /></td>
-          <td data-label="Due Date"><time :datetime="order.dueDate">{{ formatDate(order.dueDate) }}</time></td>
+          <td data-label="Due" class="cell-due">
+            <time :datetime="order.dueDate">{{ formatDate(order.dueDate) }}</time>
+            <span
+              v-if="dueHint(order.dueDate, order.status)"
+              class="due-hint"
+              :class="`due-hint--${dueHint(order.dueDate, order.status).tone}`"
+            >{{ dueHint(order.dueDate, order.status).text }}</span>
+          </td>
           <td data-label="Priority">
             <PriorityBadge :score="order.priorityScore" :label="order.priorityLabel" />
           </td>
-          <td data-label="Actions">
+          <td data-label="Actions" class="cell-actions">
             <div class="actions">
-            <button
-              v-for="action in actionsForStatus(order.status)"
-              :key="action.status"
-              type="button"
-              class="btn btn--small"
-              :class="{ 'btn--primary': action.status !== 'Pending' }"
-              :disabled="isUpdating(order.id)"
-              :aria-label="`${action.label}: ${order.orderId} ${order.productName}`"
-              @click="$emit('change-status', order, action.status)"
-            >
-              {{ action.label }}
-            </button>
-            <span v-if="order.status === 'Completed'" class="muted">Done</span>
+              <button
+                v-for="action in actionsForStatus(order.status)"
+                :key="action.status"
+                type="button"
+                class="btn btn--small"
+                :class="actionClass(action.status)"
+                :disabled="isUpdating(order.id)"
+                :aria-label="`${action.label}: ${order.orderId} ${order.productName}`"
+                @click="$emit('change-status', order, action.status)"
+              >
+                {{ action.label }}
+              </button>
+              <span v-if="order.status === 'Completed'" class="done-mark">Done</span>
             </div>
           </td>
         </tr>

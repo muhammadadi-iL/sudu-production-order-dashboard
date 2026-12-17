@@ -12,7 +12,9 @@ defineProps({
     :title="`AI priority score ${score}/100`"
     :aria-label="`${label} priority, score ${score} out of 100`"
   >
-    <span class="priority__bar" aria-hidden="true"><span :style="{ width: `${score}%` }" /></span>
-    {{ score }}
+    <span class="priority__meter" aria-hidden="true">
+      <span class="priority__fill" :style="{ '--score': `${score}%` }" />
+    </span>
+    <span class="priority__num">{{ score }}</span>
   </span>
 </template>

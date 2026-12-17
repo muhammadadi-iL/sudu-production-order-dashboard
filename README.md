@@ -2,11 +2,13 @@
 
 A small but production-minded module for an AI-driven ERP/MES platform: manufacturing managers can **view, create and update production orders** from a responsive, accessible Vue 3 dashboard backed by a validated Express REST API and SQLite.
 
-![Dashboard](docs/dashboard-desktop.png)
+![Dashboard desktop](docs/dashboard-desktop.png)
+
+<img src="docs/dashboard-mobile.png" alt="Dashboard on mobile" width="260" />
 
 | Layer | Stack |
 | --- | --- |
-| Frontend | Vue 3 (`<script setup>`), **Pinia**, Vite, plain CSS |
+| Frontend | Vue 3 (`<script setup>`), **Pinia**, Vite, hand-written CSS, self-hosted fonts (Bricolage Grotesque, Instrument Sans, JetBrains Mono via `@fontsource`) |
 | Backend | Node.js, **Express 4**, better-sqlite3 (SQLite), JWT (`jsonwebtoken`), helmet, cors, express-rate-limit |
 | Tests | Jest + Supertest (backend, 38 tests), Vitest + Vue Test Utils (frontend, 7 tests) |
 
@@ -104,7 +106,7 @@ Layering is deliberate (SOLID): routes only translate HTTP, validators own input
 | **jsonwebtoken** | Stateless auth that scales horizontally. Demo uses a single configured user; real deployments would use the platform's identity provider. |
 | **helmet / cors / express-rate-limit** | Cheap, standard hardening (security headers, locked-down CORS origin, brute-force throttle on login). |
 | **Jest + Supertest / Vitest + Vue Test Utils** | Supertest exercises the real Express stack in-process; Vitest shares Vite's config so frontend tests need no extra build setup. |
-| **Plain CSS** | A single small stylesheet with CSS variables; no UI-kit dependency for a one-screen app. |
+| **Plain CSS + @fontsource** | One stylesheet driven by CSS variables (dark "control room" theme, amber/teal accents, grid backdrop, three subtle motions: staggered row entrance, live pulse on In Progress, animated priority meters; all disabled under `prefers-reduced-motion`). Fonts are self-hosted so the app works offline and under a strict CSP. |
 
 ## Testing strategy
 
@@ -161,7 +163,7 @@ The module boundaries are already the seams of a service split:
 
 ## Accessibility & responsiveness
 
-Skip link; semantic landmarks (`header`, `main`, `aside`, `section`, `nav`); real `<table>` with caption and `scope` attributes; visible focus rings; every input has a `<label>`, errors are tied via `aria-describedby`/`aria-invalid` and announced with `role="alert"`; status changes are announced through an `aria-live` region; action buttons carry descriptive `aria-label`s; filter cards use `aria-pressed`; everything works with the keyboard alone. Layout collapses to one column and the table becomes stacked cards under 640 px.
+Skip link; semantic landmarks (`header`, `main`, `aside`, `section`, `nav`); real `<table>` with caption and `scope` attributes; visible focus rings; every input has a `<label>`, errors are tied via `aria-describedby`/`aria-invalid` and announced with `role="alert"`; status changes are announced through an `aria-live` region; action buttons carry descriptive `aria-label`s; filter cards use `aria-pressed`; everything works with the keyboard alone. Layout stays single-column and the table becomes labelled stacked rows under 720 px.
 
 ## For non-technical stakeholders: how this supports automating 80 % of routine operations
 

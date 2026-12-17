@@ -4,5 +4,8 @@ const slug = (s) => s.toLowerCase().replace(/\s+/g, '-');
 </script>
 
 <template>
-  <span class="badge" :class="`badge--${slug(status)}`">{{ status }}</span>
+  <span class="badge" :class="`badge--${slug(status)}`">
+    <span class="badge__dot" aria-hidden="true" />
+    {{ status }}
+  </span>
 </template>

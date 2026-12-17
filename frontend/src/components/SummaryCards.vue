@@ -1,23 +1,32 @@
 <script setup>
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
   summary: { type: Object, required: true },
   activeStatus: { type: String, default: '' },
 });
 defineEmits(['select']);
+
+const total = computed(() => Object.values(props.summary).reduce((a, b) => a + b, 0));
+const tabs = computed(() => [
+  { status: '', label: 'All orders', count: total.value },
+  ...Object.entries(props.summary).map(([status, count]) => ({ status, label: status, count })),
+]);
+const slug = (s) => (s ? s.toLowerCase().replace(/\s+/g, '-') : 'all');
 </script>
 
 <template>
-  <ul class="summary" aria-label="Orders by status">
-    <li v-for="(count, status) in summary" :key="status">
+  <ul class="stats" aria-label="Filter orders by status">
+    <li v-for="tab in tabs" :key="tab.label">
       <button
         type="button"
-        class="summary__card"
-        :class="{ 'summary__card--active': activeStatus === status }"
-        :aria-pressed="activeStatus === status"
-        @click="$emit('select', activeStatus === status ? '' : status)"
+        class="stat"
+        :class="[`stat--${slug(tab.status)}`, { 'stat--active': activeStatus === tab.status }]"
+        :aria-pressed="activeStatus === tab.status"
+        @click="$emit('select', tab.status)"
       >
-        <span class="summary__count">{{ count }}</span>
-        <span class="summary__label">{{ status }}</span>
+        <span class="stat__count">{{ tab.count }}</span>
+        <span class="stat__label">{{ tab.label }}</span>
       </button>
     </li>
   </ul>
