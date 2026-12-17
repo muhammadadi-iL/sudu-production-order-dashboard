@@ -2,7 +2,7 @@
 
 A small but production-minded module for an AI-driven ERP/MES platform: manufacturing managers can **view, create and update production orders** from a responsive, accessible Vue 3 dashboard backed by a validated Express REST API and SQLite.
 
-![Dashboard](docs/dashboard.png)
+![Dashboard](docs/dashboard-desktop.png)
 
 | Layer | Stack |
 | --- | --- |
@@ -177,7 +177,7 @@ backend/
 frontend/
   src/{api,components,stores,assets}, App.vue, main.js
   tests/
-docs/dashboard.png
+docs/dashboard-desktop.png
 ```
 
 ---
@@ -212,7 +212,7 @@ docs/dashboard.png
 
 A follow-up message supplied the full text of the pre-task document (the same requirements listed in the task brief) and corrected the GitHub username to `muhammadadi-iL`.
 
-**Relevant output received (condensed):** the agent (1) rendered the Lark wiki in headless Chrome and scrolled it to extract all requirements; (2) proposed and executed this plan: npm-workspaces monorepo; Express app factory with routes → validators → service → repository layering; SQLite schema with CHECK constraints and indexes; status workflow with 409 on illegal transitions; paginated/filterable list endpoint returning a status summary; JWT login; deterministic priority score; Vue 3 + Pinia SPA with accessible components; Jest/Supertest and Vitest suites; and the documentation sections above; (3) generated every file in this repository, ran the test suites (38 backend + 7 frontend passing), built the SPA, and verified create/list/status-update end to end in a real browser, taking the screenshot in `docs/dashboard.png`.
+**Relevant output received (condensed):** the agent (1) rendered the Lark wiki in headless Chrome and scrolled it to extract all requirements; (2) proposed and executed this plan: npm-workspaces monorepo; Express app factory with routes → validators → service → repository layering; SQLite schema with CHECK constraints and indexes; status workflow with 409 on illegal transitions; paginated/filterable list endpoint returning a status summary; JWT login; deterministic priority score; Vue 3 + Pinia SPA with accessible components; Jest/Supertest and Vitest suites; and the documentation sections above; (3) generated every file in this repository, ran the test suites (38 backend + 7 frontend passing), built the SPA, and verified create/list/status-update end to end in a real browser, taking the screenshot in `docs/dashboard-desktop.png`.
 
 **How it was incorporated / modified:** The generated code is the basis of the repository. Design decisions were chosen to match the evaluation criteria (layering for SOLID/testability, DB `CHECK` constraints as a second line of defence, pagination and indexes for scale, JWT as the stateless-scaling story). During verification the agent adjusted the table's action-cell markup after inspecting the screenshot (button layout broke the row borders). Credentials in the repo are demo-only and configurable via environment variables.
 
