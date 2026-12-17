@@ -203,6 +203,19 @@ docs/  (screenshots: dashboard, mobile, date range picker, new-order modal, sign
 ---
 
 
+## Deploy (Vercel)
+
+On the **`develop`** branch the SPA **and** the Express API deploy together on Vercel:
+
+* Frontend: static build from `frontend/dist`
+* API: serverless function at [`api/index.js`](api/index.js) (rewrites `/api/*`)
+* SQLite file is under `/tmp` (demo only — data can reset on cold starts). For durable storage later, point `DB_PATH` at a mounted volume (Render) or move to Postgres/Turso.
+
+Live demo: https://sudu-production-order-dashboard.vercel.app  
+Demo login: **`manager` / `manager123`**
+
+### Optional: split API onto Render
+
 ## Deploy (Vercel + Render)
 
 SQLite needs a persistent disk, so the **SPA goes on Vercel** and the **Express API on Render** (Blueprint: [`render.yaml`](render.yaml)). Local `npm run build && npm start` (single process) still works unchanged.
