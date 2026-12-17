@@ -202,6 +202,30 @@ docs/  (screenshots: dashboard, mobile, date range picker, new-order modal, sign
 
 ---
 
+
+## Deploy (Vercel + Render)
+
+SQLite needs a persistent disk, so the **SPA goes on Vercel** and the **Express API on Render** (Blueprint: [`render.yaml`](render.yaml)). Local `npm run build && npm start` (single process) still works unchanged.
+
+### 1. API on Render
+
+1. Push this branch and in [Render](https://render.com) create a **Blueprint** from the repo (`render.yaml`), or a Node web service with:
+   - **Build:** `npm install && npm run seed -w backend`
+   - **Start:** `npm run start -w backend`
+   - **Disk:** mount `/var/data`, set `DB_PATH=/var/data/orders.db`
+2. Set `NODE_ENV=production`, a strong `JWT_SECRET`, and leave `CORS_ORIGIN` for step 3.
+3. Note the API URL, e.g. `https://sudu-production-order-api.onrender.com`.
+
+### 2. SPA on Vercel
+
+1. Import the same GitHub repo in [Vercel](https://vercel.com); use the [`vercel.json`](vercel.json) at the repo root (build = frontend workspace, output = `frontend/dist`).
+2. Deploy from the **`develop`** branch (Production Branch can stay `main` later; Preview from `develop` is fine while iterating).
+3. Environment variable:
+   - `VITE_API_BASE_URL` = `https://sudu-production-order-api.onrender.com` (no trailing slash)
+4. After the first Vercel URL exists, set Render `CORS_ORIGIN` to that origin (comma-separate preview URLs if needed), then redeploy the API.
+
+Demo login stays **`manager` / `manager123`**. Free Render services can sleep when idle — the first request after sleep may take a few seconds.
+
 ## AI Usage Log
 
 **Tool used:** a Cursor AI coding agent (Grok Build), acting as a pair-programmer on behalf of the author. It browsed the pre-task document, wrote the code, ran the tests and produced this README. The author supplied the task and reviewed/owns the result. The parts below are listed in the order they happened.

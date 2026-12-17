@@ -26,6 +26,9 @@ export const setUnauthorizedHandler = (handler) => {
   onUnauthorized = handler;
 };
 
+/** Empty in local/dev (Vite proxies /api). On Vercel set VITE_API_BASE_URL to the API origin. */
+export const apiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
 /** Thin fetch wrapper: JSON in/out, bearer token injection, normalised errors. */
 export async function request(path, { method = 'GET', body, params } = {}) {
   const query = params
@@ -38,7 +41,7 @@ export async function request(path, { method = 'GET', body, params } = {}) {
 
   let response;
   try {
-    response = await fetch(`/api${path}${query}`, {
+    response = await fetch(`${apiBaseUrl}/api${path}${query}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),

@@ -1,0 +1,34 @@
+# Backend API for the Vercel-hosted SPA.
+# Free web service + optional disk for SQLite persistence.
+services:
+  - type: web
+    runtime: node
+    name: sudu-production-order-api
+    plan: free
+    region: oregon
+    buildCommand: npm install && npm run seed -w backend
+    startCommand: npm run start -w backend
+    healthCheckPath: /api/health
+    disk:
+      name: sudu-sqlite
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/orders.db
+      - key: AUTH_ENABLED
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: DEMO_USERNAME
+        value: manager
+      - key: DEMO_PASSWORD
+        value: manager123
+      # Set after creating the Vercel project, e.g.
+      # https://sudu-production-order-dashboard.vercel.app
+      - key: CORS_ORIGIN
+        sync: false

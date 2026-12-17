@@ -34,7 +34,10 @@ const config = {
   dbPath: process.env.DB_PATH || path.join(backendRoot, 'data', 'orders.db'),
   frontendDist: process.env.FRONTEND_DIST || path.join(projectRoot, 'frontend', 'dist'),
   // In single-process mode the SPA and API share an origin; reflect any Origin in that case via '*'-like open CORS only when explicitly set.
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  corsOrigin: (process.env.CORS_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   auth: {
     enabled: process.env.AUTH_ENABLED !== 'false',
     jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
