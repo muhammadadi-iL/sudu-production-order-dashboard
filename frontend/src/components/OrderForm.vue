@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, ref, computed } from 'vue';
 import { ApiError } from '../api/client';
+import DateRangePicker from './DateRangePicker.vue';
 
 const emit = defineEmits(['submit', 'cancel']);
 
@@ -97,15 +98,17 @@ async function onSubmit() {
       </div>
 
       <div class="field">
-        <label for="order-dueDate">Due date</label>
-        <input
-          id="order-dueDate"
+        <label id="order-dueDate-label" for="order-dueDate">Due date</label>
+        <DateRangePicker
           v-model="form.dueDate"
-          type="date"
+          single
+          label="Due date"
+          placeholder="Pick a due date"
+          input-id="order-dueDate"
+          labelledby="order-dueDate-label"
+          :describedby="errors.dueDate ? 'err-dueDate' : ''"
+          :invalid="Boolean(errors.dueDate)"
           :min="minDate"
-          required
-          :aria-invalid="Boolean(errors.dueDate)"
-          :aria-describedby="errors.dueDate ? 'err-dueDate' : undefined"
         />
         <p v-if="errors.dueDate" id="err-dueDate" class="field__error" role="alert">{{ errors.dueDate }}</p>
       </div>

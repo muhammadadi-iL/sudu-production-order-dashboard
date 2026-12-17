@@ -71,8 +71,8 @@ async function changeStatus(order, status) {
   <template v-else>
     <header class="topbar">
       <div class="brand">
-        <span class="brand__mark" aria-hidden="true" />
-        <span class="brand__name">SuDu AI <span>ERP</span></span>
+        <img class="brand__logo" src="/sudu-logo.png" alt="SuDu AI" width="1024" height="244" />
+        <span class="brand__name">ERP</span>
       </div>
       <button v-if="auth.authEnabled" type="button" class="btn btn--ghost btn--small" @click="auth.logout()">Sign out</button>
     </header>
@@ -107,13 +107,15 @@ async function changeStatus(order, status) {
           <h2 id="orders-heading">Orders <span class="count">{{ orders.meta.total }}</span></h2>
           <div class="toolbar__controls">
             <DateRangePicker v-model="dueRange" label="Due date" />
-            <label for="sort">Sort by</label>
-            <select id="sort" v-model="sortValue">
-              <option value="dueDate:asc">Due date (soonest)</option>
-              <option value="dueDate:desc">Due date (latest)</option>
-              <option value="quantity:desc">Quantity (high to low)</option>
-              <option value="id:desc">Newest first</option>
-            </select>
+            <div class="sort-field">
+              <label for="sort">Sort by</label>
+              <select id="sort" v-model="sortValue">
+                <option value="dueDate:asc">Due date (soonest)</option>
+                <option value="dueDate:desc">Due date (latest)</option>
+                <option value="quantity:desc">Quantity (high to low)</option>
+                <option value="id:desc">Newest first</option>
+              </select>
+            </div>
           </div>
         </div>
 

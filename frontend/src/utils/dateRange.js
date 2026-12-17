@@ -32,6 +32,23 @@ export function buildPresets(now = new Date()) {
   ];
 }
 
+/** Quick picks for choosing one due date. */
+export function buildSinglePresets(now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = (key, label, offset) => {
+    const iso = toIso(addDays(today, offset));
+    return { key, label, from: iso, to: iso };
+  };
+  return [
+    day('today', 'Today', 0),
+    day('tomorrow', 'Tomorrow', 1),
+    day('in3', 'In 3 days', 3),
+    day('in7', 'In 1 week', 7),
+    day('in14', 'In 2 weeks', 14),
+    day('in30', 'In 30 days', 30),
+  ];
+}
+
 /** Weeks (Sunday first) for a month; cells outside the month are null. */
 export function monthGrid(year, month) {
   const first = new Date(year, month, 1);

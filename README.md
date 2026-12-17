@@ -4,13 +4,19 @@ A small but production-minded module for an AI-driven ERP/MES platform: manufact
 
 ![Dashboard desktop](docs/dashboard-desktop.png)
 
-<img src="docs/dashboard-mobile.png" alt="Dashboard on mobile" width="260" />
+| Tablet (768) | Mobile (390) |
+| --- | --- |
+| <img src="docs/dashboard-tablet.png" alt="Dashboard on tablet" width="330" /> | <img src="docs/dashboard-mobile.png" alt="Dashboard on mobile" width="260" /> |
 
 ![Due date range picker](docs/date-range-picker.png)
 
-![New order modal](docs/new-order-modal.png)
+![New order modal with themed calendar](docs/new-order-modal.png)
 
-![Sign in](docs/login.png)
+| Sign in (desktop) | Sign in (mobile) |
+| --- | --- |
+| <img src="docs/login.png" alt="Sign in" width="420" /> | <img src="docs/login-mobile.png" alt="Sign in on mobile" width="200" /> |
+
+**Responsive.** Verified at 390, 768, 1024, 1440 and 1920 px with no horizontal page scroll: the orders table becomes two-column cards on tablets and single cards on phones, the date picker becomes a bottom/centred sheet below 1100 px, and controls are at least 44 px tall on touch layouts. The header uses the official SuDu logo (`frontend/public/sudu-logo.png`, committed locally).
 
 | Layer | Stack |
 | --- | --- |

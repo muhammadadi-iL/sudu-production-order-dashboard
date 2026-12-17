@@ -35,7 +35,7 @@ const actionClass = (status) => ({
           <th scope="col">Status</th>
           <th scope="col">Due Date</th>
           <th scope="col">Priority</th>
-          <th scope="col"><span class="visually-hidden">Actions</span></th>
+          <th scope="col" class="col-actions">Actions</th>
         </tr>
       </thead>
       <tbody>

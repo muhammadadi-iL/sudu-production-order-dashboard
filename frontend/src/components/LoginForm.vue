@@ -25,7 +25,7 @@ async function onSubmit() {
   <main class="login">
     <form class="login__panel" aria-labelledby="login-heading" @submit.prevent="onSubmit">
       <header class="login__head">
-        <span class="brand__mark login__mark" aria-hidden="true" />
+        <img class="brand__logo login__logo" src="/sudu-logo.png" alt="SuDu AI" width="1024" height="244" />
         <p class="eyebrow">SuDu AI &middot; ERP</p>
         <h1 id="login-heading">Sign in</h1>
         <p class="muted">to the Production Order Dashboard</p>

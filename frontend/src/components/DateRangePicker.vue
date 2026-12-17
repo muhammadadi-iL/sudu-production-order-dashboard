@@ -4,6 +4,7 @@ import {
   MONTH_NAMES,
   WEEKDAYS,
   buildPresets,
+  buildSinglePresets,
   formatRange,
   fromIso,
   monthGrid,
@@ -13,8 +14,15 @@ import {
 } from '../utils/dateRange';
 
 const props = defineProps({
-  modelValue: { type: Object, default: () => ({ from: '', to: '' }) },
+  modelValue: { type: [Object, String], default: () => ({ from: '', to: '' }) },
   label: { type: String, default: 'Due date' },
+  single: { type: Boolean, default: false },
+  min: { type: String, default: '' },
+  placeholder: { type: String, default: '' },
+  inputId: { type: String, default: '' },
+  labelledby: { type: String, default: '' },
+  describedby: { type: String, default: '' },
+  invalid: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:modelValue']);
 
@@ -28,13 +36,26 @@ const draft = reactive({ from: '', to: '' });
 const hover = ref('');
 const view = reactive({ year: new Date().getFullYear(), month: new Date().getMonth() });
 const customMode = ref(false);
-const presets = ref(buildPresets());
+const makePresets = () => (props.single ? buildSinglePresets() : buildPresets());
+const presets = ref(makePresets());
+
+const current = computed(() => {
+  if (props.single) {
+    const iso = typeof props.modelValue === 'string' ? props.modelValue : '';
+    return { from: iso, to: iso };
+  }
+  return props.modelValue;
+});
 
 const todayIso = computed(() => toIso(new Date()));
-const hasValue = computed(() => Boolean(props.modelValue.from));
+const hasValue = computed(() => Boolean(current.value.from));
 const triggerText = computed(() =>
-  hasValue.value ? formatRange(props.modelValue.from, props.modelValue.to) : 'All dates',
+  hasValue.value
+    ? formatRange(current.value.from, current.value.to)
+    : props.placeholder || (props.single ? 'Select a date' : 'All dates'),
 );
+const showLabel = computed(() => !props.labelledby);
+const isBelowMin = (iso) => Boolean(props.min) && iso < props.min;
 
 const activePresetKey = computed(() => {
   if (customMode.value) return 'custom';
@@ -52,7 +73,7 @@ const yearOptions = computed(() => {
 });
 
 const calendars = computed(() =>
-  [0, 1].map((offset) => {
+  (props.single ? [0] : [0, 1]).map((offset) => {
     const { year, month } = shiftMonth(view, offset);
     return { offset, year, month, weeks: monthGrid(year, month) };
   }),
@@ -61,6 +82,7 @@ const calendars = computed(() =>
 const previewEnd = computed(() => (draft.from && !draft.to ? hover.value : ''));
 const bounds = computed(() => {
   if (!draft.from) return null;
+  if (props.single) return { from: draft.from, to: draft.from };
   const end = draft.to || previewEnd.value || draft.from;
   return orderRange(draft.from, end);
 });
@@ -76,6 +98,7 @@ function dayState(iso) {
 }
 
 const draftLabel = computed(() => {
+  if (props.single) return draft.from ? formatRange(draft.from) : 'Select a date';
   if (!draft.from) return 'Select a start and end date';
   return draft.to ? formatRange(draft.from, draft.to) : `${formatRange(draft.from)} \u2192 pick end date`;
 });
@@ -87,9 +110,9 @@ function focusMonthOf(iso) {
 }
 
 async function open() {
-  presets.value = buildPresets();
-  draft.from = props.modelValue.from || '';
-  draft.to = props.modelValue.to || '';
+  presets.value = makePresets();
+  draft.from = current.value.from || '';
+  draft.to = current.value.to || '';
   customMode.value = false;
   hover.value = '';
   focusMonthOf(draft.from);
@@ -110,6 +133,7 @@ function toggle() {
 }
 
 function choosePreset(preset) {
+  if (isBelowMin(preset.from)) return;
   customMode.value = false;
   draft.from = preset.from;
   draft.to = preset.to;
@@ -124,7 +148,13 @@ function chooseCustom() {
 }
 
 function pickDay(iso) {
+  if (isBelowMin(iso)) return;
   customMode.value = false;
+  if (props.single) {
+    draft.from = iso;
+    draft.to = iso;
+    return;
+  }
   if (!draft.from || draft.to) {
     draft.from = iso;
     draft.to = '';
@@ -138,17 +168,19 @@ function pickDay(iso) {
 
 function apply() {
   if (!draft.from) return;
-  emit('update:modelValue', { from: draft.from, to: draft.to || draft.from });
+  emit('update:modelValue', props.single ? draft.from : { from: draft.from, to: draft.to || draft.from });
   close();
 }
 
+const emptyValue = () => (props.single ? '' : { from: '', to: '' });
+
 function clear() {
-  emit('update:modelValue', { from: '', to: '' });
+  emit('update:modelValue', emptyValue());
   close();
 }
 
 function clearFromTrigger() {
-  emit('update:modelValue', { from: '', to: '' });
+  emit('update:modelValue', emptyValue());
   trigger.value?.focus();
 }
 
@@ -186,16 +218,19 @@ const dayNumber = (iso) => Number(iso.slice(8));
 </script>
 
 <template>
-  <div ref="root" class="drp" @keydown="onKeydown">
-    <span class="drp__label" :id="`${uid}-label`">{{ label }}</span>
-    <div class="drp__control" :class="{ 'is-active': hasValue, 'is-open': isOpen }">
+  <div ref="root" class="drp" :class="{ 'drp--single': single }" @keydown="onKeydown">
+    <span v-if="showLabel" class="drp__label" :id="`${uid}-label`">{{ label }}</span>
+    <div class="drp__control" :class="{ 'is-active': hasValue, 'is-open': isOpen, 'is-invalid': invalid }">
       <button
+        :id="inputId || undefined"
         ref="trigger"
         type="button"
         class="drp__trigger"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
-        :aria-labelledby="`${uid}-label ${uid}-value`"
+        :aria-invalid="invalid || undefined"
+        :aria-describedby="describedby || undefined"
+        :aria-labelledby="`${showLabel ? `${uid}-label` : labelledby} ${uid}-value`"
         @click="toggle"
       >
         <svg class="drp__icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
@@ -203,7 +238,7 @@ const dayNumber = (iso) => Number(iso.slice(8));
         </svg>
         <span :id="`${uid}-value`" class="drp__value">{{ triggerText }}</span>
       </button>
-      <button v-if="hasValue" type="button" class="drp__clear-x" aria-label="Clear due date filter" @click="clearFromTrigger">
+      <button v-if="hasValue && !single" type="button" class="drp__clear-x" aria-label="Clear due date filter" @click="clearFromTrigger">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -212,8 +247,9 @@ const dayNumber = (iso) => Number(iso.slice(8));
       v-if="isOpen"
       ref="panel"
       class="drp__panel"
+      :class="{ 'drp__panel--single': single }"
       role="dialog"
-      :aria-label="`Select ${label.toLowerCase()} range`"
+      :aria-label="single ? `Select ${label.toLowerCase()}` : `Select ${label.toLowerCase()} range`"
     >
       <ul class="drp__presets" aria-label="Quick ranges">
         <li v-for="preset in presets" :key="preset.key">
@@ -221,13 +257,14 @@ const dayNumber = (iso) => Number(iso.slice(8));
             type="button"
             class="drp__preset"
             :class="{ 'is-active': activePresetKey === preset.key }"
+            :disabled="isBelowMin(preset.from)"
             :aria-pressed="activePresetKey === preset.key"
             @click="choosePreset(preset)"
           >
             {{ preset.label }}
           </button>
         </li>
-        <li>
+        <li v-if="!single">
           <button
             type="button"
             class="drp__preset"
@@ -277,13 +314,21 @@ const dayNumber = (iso) => Number(iso.slice(8));
               </div>
 
               <button
-                v-if="cal.offset === 1"
+                v-if="cal.offset === 1 || single"
                 type="button"
                 class="drp__nav"
                 aria-label="Next month"
                 @click="Object.assign(view, shiftMonth(view, 1))"
               >&rsaquo;</button>
-              <span v-else class="drp__nav-spacer" aria-hidden="true" />
+              <template v-else>
+                <span class="drp__nav-spacer drp__wide-only" aria-hidden="true" />
+                <button
+                  type="button"
+                  class="drp__nav drp__narrow-only"
+                  aria-label="Next month"
+                  @click="Object.assign(view, shiftMonth(view, 1))"
+                >&rsaquo;</button>
+              </template>
             </header>
 
             <div class="drp__weekdays" aria-hidden="true">
@@ -298,6 +343,7 @@ const dayNumber = (iso) => Number(iso.slice(8));
                       type="button"
                       class="drp__day"
                       :class="[dayState(iso), { 'is-today': iso === todayIso }]"
+                      :disabled="isBelowMin(iso)"
                       :aria-label="dayLabel(iso)"
                       :aria-pressed="iso === draft.from || iso === draft.to"
                       :aria-current="iso === todayIso ? 'date' : undefined"
